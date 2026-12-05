@@ -1,18 +1,33 @@
-GridCraft
-Copyright (c) 2026 ArtCraft Team and the GridCraft contributors.
+ADD Grid
+Copyright (c) 2026 ADD Individual Solutions Ltd (modifications).
+
+ADD Grid is a modified version of GridCraft (https://github.com/storytold/gridcraft).
+GridCraft: Copyright (c) 2026 ArtCraft Team and the GridCraft contributors.
+Changes by ADD Individual Solutions Ltd: renamed the product and its programs, folders and
+identifiers to ADD Grid (workbook file types and the technical markers stored inside workbooks are
+unchanged, so workbooks move between both apps); replaced the app icon with the ADD brand mark;
+removed the ArtCraft brand assets and community links; completed the Romanian interface; pointed
+the self-update at ADD's repository; replaced the build workflows.
+ADD Grid is not made or endorsed by the ArtCraft Team.
+
 Licensed under the MIT License or the Apache License, Version 2.0, at your option
 (LICENSE-MIT, LICENSE-APACHE).
 
-The ArtCraft name, wordmark and logos in docs/brand/ are trademarks of the ArtCraft Team. They are
-not open source and are not covered by the license above; their terms are in
-docs/brand/LICENSE-brand.txt.
+The ADD app icon (assets/app-icon/add-grid.svg and its renders) draws its letters from Fraunces
+ExtraBold, Copyright 2020 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces),
+SIL Open Font License 1.1, as outlines; no font file is bundled.
+
+Trademarks
+
+The ADD name and mark are ADD Individual Solutions Ltd's. The ArtCraft name, wordmark and logos
+are trademarks of the ArtCraft Team; ADD Grid does not use them.
 
 Third-party material
 
 This product bundles third-party material under its own licenses, listed below. The per-file
 list (author, source, license) is in ATTRIBUTION.md.
 
-GridCraft's original assets and the UI's bundled egui font inputs are listed in ATTRIBUTION.md.
+The original assets and the UI's bundled egui font inputs are listed in ATTRIBUTION.md.
 Builds made with craft-fonts (CRAFT_FONTS_DIR) also embed the fonts listed there under the SIL Open
 Font License 1.1.
 

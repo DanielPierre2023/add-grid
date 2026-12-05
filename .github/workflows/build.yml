@@ -1,0 +1,259 @@
+name: Build ADD Grid
+
+# Builds the Windows installer (MSI) and portable zip, and runs upstream's quality gate on Linux
+# (`cargo xtask ci`: the translation report, fmt, Clippy, the tests, doctests, asset attribution,
+# layers, the wasm check, the parity checklist and the key tips). ADD Grid is ADD Individual
+# Solutions Ltd's fork of storytold/gridcraft; this replaces upstream's workflows, which call
+# storytold/craft-common-actions and use signing secrets. The installer is unsigned: Windows
+# SmartScreen warns on first launch ("More info" -> "Run anyway").
+#
+# Release: on main (push or manual run), once both jobs pass, publishes a GitHub Release tagged
+# v<[workspace.package] version> with the MSI, the portable zip and SHA256SUMS.txt, if that tag
+# doesn't exist yet. Bump the version in Cargo.toml to ship a new release; ADD Launcher and the
+# in-app updater read these releases and verify every download against SHA256SUMS.txt.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  # Runs on main queue instead of cancelling each other, so a release is never cut off half-way.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_NET_RETRY: 10
+  RUST_BACKTRACE: 1
+  RUST_TOOLCHAIN: "1.97"
+  # Document and theme fonts (OFL/Apache-2.0): ADD's fork of craft-fonts at the commit upstream's
+  # CI and release pin (ci.yml, freebsd.yml, nightly.yml and release.yml name the same one).
+  CRAFT_FONTS_REPO: DanielPierre2023/craft-fonts
+  CRAFT_FONTS_REF: b076417b5880bd4154bd22f00695b1d28c6bea83
+
+jobs:
+  windows:
+    name: Windows x64 installer
+    runs-on: windows-latest
+    timeout-minutes: 150
+    env:
+      # A short target path keeps the compiler's command lines within CreateProcess's limit.
+      CARGO_TARGET_DIR: D:\t
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch craft-fonts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.CRAFT_FONTS_REPO }}
+          ref: ${{ env.CRAFT_FONTS_REF }}
+          path: craft-fonts
+
+      - name: Install Rust ${{ env.RUST_TOOLCHAIN }}
+        shell: pwsh
+        run: |
+          rustup toolchain install $env:RUST_TOOLCHAIN --profile minimal --target x86_64-pc-windows-msvc
+          rustup default $env:RUST_TOOLCHAIN
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            D:\t
+          key: windows-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: windows-${{ env.RUST_TOOLCHAIN }}-
+
+      - name: Install WiX v5
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          wix extension add -g WixToolset.UI.wixext/5.0.2 WixToolset.Util.wixext/5.0.2
+
+      - name: Build and package
+        shell: pwsh
+        env:
+          DIST: ${{ github.workspace }}\dist\release
+          CRAFT_FONTS_DIR: ${{ github.workspace }}\craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+        run: ./packaging/windows/package.ps1 -Arch x64
+
+      - name: Smoke-test the CLI
+        shell: pwsh
+        run: |
+          $cli = 'D:\t\x86_64-pc-windows-msvc\release\add-grid-cli.exe'
+          & $cli --version
+          if ($LASTEXITCODE -ne 0) { throw "add-grid-cli --version failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: add-grid-windows-x64
+          path: |
+            dist/release/add-grid-*-windows-x64.msi
+            dist/release/add-grid-*-windows-x64-portable.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  linux-tests:
+    name: Quality gate and tests (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+
+      - uses: actions/checkout@v4
+
+      - name: Fetch craft-fonts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.CRAFT_FONTS_REPO }}
+          ref: ${{ env.CRAFT_FONTS_REF }}
+          path: craft-fonts
+
+      - name: System libraries
+        # The packages upstream's gate installs for this app.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev \
+            libxcursor-dev libxrandr-dev libxi-dev libgtk-3-dev libfontconfig1-dev libfreetype-dev \
+            mesa-vulkan-drivers libgl1-mesa-dev
+
+      - name: Install Rust ${{ env.RUST_TOOLCHAIN }}
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
+          rustup default "$RUST_TOOLCHAIN"
+
+      - name: Install cargo-nextest
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest@0.9.150
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: linux-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: linux-${{ env.RUST_TOOLCHAIN }}-
+
+      - name: Quality gate (cargo xtask ci)
+        env:
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+        run: cargo xtask ci
+
+      - name: Lock file is current
+        run: git diff --exit-code -- Cargo.lock
+
+  release:
+    name: Publish release
+    needs: [windows, linux-tests]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    # One release run at a time, never cancelled half-way (the build jobs above may be).
+    concurrency:
+      group: release-${{ github.repository }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      APP_ID: add-grid
+      APP_NAME: ADD Grid
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the version and look for its tag
+        id: version
+        run: |
+          version=$(awk '/^\[workspace\.package\]/{p=1;next} /^\[/{p=0} p && /^[[:space:]]*version[[:space:]]*=/{gsub(/.*=[[:space:]]*"|".*/,""); print; exit}' Cargo.toml)
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::could not read a semver [workspace.package] version from Cargo.toml (got '$version')"
+            exit 1
+          fi
+          tag="v$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --silent 2>/dev/null; then
+            echo "Tag $tag already exists: nothing to release. Bump [workspace.package] version to publish a new one."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Tag $tag not found: publishing $APP_NAME $version."
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download the Windows build
+        if: steps.version.outputs.publish == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: add-grid-windows-x64
+          path: release
+
+      - name: Check the files and write SHA256SUMS.txt
+        if: steps.version.outputs.publish == 'true'
+        working-directory: release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          msi="$APP_ID-$VERSION-windows-x64.msi"
+          zip="$APP_ID-$VERSION-windows-x64-portable.zip"
+          for f in "$msi" "$zip"; do
+            if [ ! -s "$f" ]; then
+              echo "::error::$f is missing or empty; the build produced:"
+              ls -la
+              exit 1
+            fi
+          done
+          # Publish exactly these two files, named as ADD Launcher and the updater expect.
+          find . -maxdepth 1 -type f ! -name "$msi" ! -name "$zip" -delete
+          sha256sum "$msi" "$zip" > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish the GitHub Release
+        if: steps.version.outputs.publish == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          # A draft left by an earlier run that failed half-way has no tag yet: replace it.
+          gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq ".[] | select(.draft and .tag_name == \"$TAG\") | .id" |
+            while read -r id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"; done
+
+          prerelease=()
+          case "$VERSION" in *-*) prerelease=(--prerelease) ;; esac
+
+          {
+            echo "$APP_NAME $VERSION for Windows x64."
+            echo
+            echo "- \`$APP_ID-$VERSION-windows-x64.msi\`: installer"
+            echo "- \`$APP_ID-$VERSION-windows-x64-portable.zip\`: portable, no installation (keeps its settings beside the exe)"
+            echo "- \`SHA256SUMS.txt\`: SHA-256 checksums of both files"
+            echo
+            echo "The files are not code-signed yet, so Windows SmartScreen warns on first launch: choose **More info**, then **Run anyway**. ADD Launcher and the in-app updater check every download against SHA256SUMS.txt."
+            echo
+            echo "Built from $GITHUB_SHA by run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
+          } > notes.md
+
+          # Upload everything to a draft first, then publish: the tag and the public release only
+          # appear once every file is attached, so nobody sees a release with files missing.
+          gh release create "$TAG" release/* \
+            --draft "${prerelease[@]}" \
+            --target "$GITHUB_SHA" \
+            --title "$APP_NAME $VERSION" \
+            --notes-file notes.md
+          gh release edit "$TAG" --draft=false
+          gh release view "$TAG" --json url,assets --jq '.url, (.assets[] | "  \(.name)  \(.size) bytes")'

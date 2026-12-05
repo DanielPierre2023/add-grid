@@ -11,7 +11,6 @@ def main() -> int:
     for name, relative in (
         ("add_grid_archive_suite", "nightly-archive-tests.py"),
         ("add_grid_plist_suite", "macos/nightly_plist_tests.py"),
-        ("add_grid_release_dispatch_suite", "nightly-release-tests.py"),
         ("add_grid_mac_sign_suite", "macos/nightly_sign_tests.py"),
         ("add_grid_linux_launch_suite", "linux/nightly-linux-launch-tests.py"),
     ):

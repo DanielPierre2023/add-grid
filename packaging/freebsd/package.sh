@@ -6,7 +6,7 @@
 #
 # Usage: packaging/freebsd/package.sh [--skip-build]
 #
-# Runs on FreeBSD itself (CI: .github/workflows/freebsd.yml, in a FreeBSD VM). Needs cargo and
+# Runs on FreeBSD itself (upstream's FreeBSD workflow ran it in a FreeBSD VM; this fork's CI does not). Needs cargo and
 # the build deps listed in that workflow. Runtime deps on the user's system: libxkbcommon,
 # wayland or libX11/libXcursor/libXrandr/libXi, mesa-libs or vulkan-loader.
 set -euo pipefail

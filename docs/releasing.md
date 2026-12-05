@@ -1,5 +1,46 @@
 # Releasing ADD Grid
 
+ADD Grid has one workflow, `.github/workflows/build.yml`. On every push and pull request it runs
+upstream's quality gate on Linux (`cargo xtask ci`) and builds the Windows x64 installer and
+portable zip. On `main`, once both jobs pass, it publishes a GitHub Release tagged
+`v<[workspace.package] version>` with the `.msi`, the portable `.zip` and `SHA256SUMS.txt` — if
+that tag does not exist yet.
+
+To ship a release: on a branch, bump the version with `cargo xtask version set <version>`, open a
+pull request and merge it. The next run on `main` publishes the release. The files are not
+code-signed, so Windows SmartScreen warns on first launch (**More info** → **Run anyway**); ADD
+Launcher and the in-app updater verify every download against `SHA256SUMS.txt`.
+
+User-facing names say **ADD Grid**. Files, binaries and ids stay lowercase
+(`add-grid-<version>-<platform>-<arch>.<ext>`, `com.addindividualsolutions.add-grid`). The fork's
+MSI is the same dual-scope package as upstream's, under the `ADD` suite folder (per-user by
+default into `%LOCALAPPDATA%\Programs\ADD\ADD Grid`, per-machine into
+`Program Files\ADD\ADD Grid`; see `packaging/windows/INSTALLATION.md`) with its own fixed upgrade
+code, so it never upgrades or is upgraded by upstream's GridCraft package.
+
+## Local packaging
+
+The packaging scripts for the other platforms stay in the repository and work locally, unsigned:
+`packaging/macos/package.sh` (ad-hoc signed DMG whose Finder window comes from
+`packaging/macos/dmg/`), `packaging/linux/package.sh`, `packaging/freebsd/package.sh` and
+`packaging/web/package.sh`. On Windows: `dotnet tool install -g wix --version 5.0.2`,
+`wix extension add -g WixToolset.UI.wixext/5.0.2 WixToolset.Util.wixext/5.0.2`, then
+`pwsh packaging/windows/package.ps1 -Arch x64`.
+
+## Icons
+
+`assets/app-icon/add-grid.svg` is the canonical icon: the ADD brand mark with the app's label
+(see [`assets/app-icon/README.md`](../assets/app-icon/README.md)). `packaging/icons.sh`
+regenerates every PNG, the `.icns` and the `.ico` (packed by `cargo xtask ico`) from it, for the
+release and nightly identities. It needs `resvg`, plus `iconutil` on macOS (elsewhere a Python
+fallback writes the `.icns`). The outputs are committed, so packaging never needs those tools.
+
+## Upstream: releasing GridCraft
+
+The rest of this page is upstream's description of GridCraft's release process, whose workflows,
+signing secrets and Nightly channel are not part of this fork (see `tools/add-sync/README.md`).
+It is kept for a later sync; the workflow files it names do not exist here.
+
 Every push to the `release` branch runs `.github/workflows/release.yml`. The workflow builds
 signed installers for macOS, Windows, Linux, FreeBSD and the web, then creates or updates a
 **draft** GitHub Release named `ADD Grid v<version>`. Nobody sees a draft until a maintainer
