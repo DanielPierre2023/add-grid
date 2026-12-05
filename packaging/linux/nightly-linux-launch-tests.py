@@ -23,9 +23,11 @@ TAR_LAUNCHER = ROOT / "packaging/linux/nightly-tar-launch.sh"
 PACKAGE = ROOT / "packaging/linux/package.sh"
 NIGHTLY_VERSION = "0.19.1-nightly.20261124.7.1.gabcdef012345"
 PROFILE = "add-grid-nightly/profile"
-# The tar launcher is the shared template rendered for this app; these are its bytes.
+# The tar launcher is the shared template rendered for this app; these are its bytes. They differ
+# from GridCraft's render (da4d5c61…) in the binary name, the profile id and the launcher's name
+# in one comment, and in nothing else (tools/add-sync/README.md).
 TAR_PROFILE = "com.addindividualsolutions.add-grid.nightly"
-TAR_LAUNCHER_SHA256 = "da4d5c6187527b57bb3d6b9f2b8791dff71c2f3421a4116cbda3cd3314b54af7"
+TAR_LAUNCHER_SHA256 = "e89b980cfa8e8c40a239db528ce6ad1b584a39cb370f26bba89fe49d6cdee75a"
 
 RECORDER = """#!/bin/sh
 printf '<%s>\\n' "$@"

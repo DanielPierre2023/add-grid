@@ -47,8 +47,8 @@ fn directives_follow_env_logger_and_the_most_specific_one_wins() {
     assert_eq!(Filter::parse("naga").level_for("naga::front"), LevelFilter::Trace);
     assert_eq!(Filter::parse("naga").level_for("eframe"), LevelFilter::Error);
     // Levels are case-insensitive and surrounding blanks are ignored.
-    assert_eq!(Filter::parse(" WARN , add-grid = Debug ").level_for("add_grid"), LevelFilter::Debug);
-    assert_eq!(Filter::parse(" WARN , add-grid = Debug ").level_for("eframe"), LevelFilter::Warn);
+    assert_eq!(Filter::parse(" WARN , add_grid = Debug ").level_for("add_grid"), LevelFilter::Debug);
+    assert_eq!(Filter::parse(" WARN , add_grid = Debug ").level_for("eframe"), LevelFilter::Warn);
 }
 
 #[test]
@@ -263,7 +263,7 @@ fn records_from_many_threads_are_whole_lines() {
     }
     let text = read(&path);
     assert_eq!(text.lines().count(), 800);
-    assert!(text.lines().all(|l| l.contains(" add-grid: thread ")), "{text}");
+    assert!(text.lines().all(|l| l.contains(" add_grid: thread ")), "{text}");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
