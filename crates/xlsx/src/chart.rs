@@ -4,12 +4,12 @@
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
+use add_grid_core::{CellRef, RangeRef, Value, category_levels};
+use add_grid_formula::{BinOp, Expr, Reference, SheetSel};
+use add_grid_model::{Chart, ChartDataTable, ChartKind, Color, DefinedName, LegendPos, LineDash, Series, Trendline, TrendlineKind, Workbook};
 use craft_drawingml::chart::{Chart as DmlChart, ChartType, Trendline as DmlTrendline, TrendlineType};
 use craft_drawingml::color::SchemeSlot;
 use craft_drawingml::style::{ColorBase, ColorRef as DmlColor, Fill as DmlFill};
-use gridcraft_core::{CellRef, RangeRef, Value, category_levels};
-use gridcraft_formula::{BinOp, Expr, Reference, SheetSel};
-use gridcraft_model::{Chart, ChartDataTable, ChartKind, Color, DefinedName, LegendPos, LineDash, Series, Trendline, TrendlineKind, Workbook};
 
 use crate::drawing::{dml_color, srgb};
 use crate::xml::{El, esc, num};
@@ -154,7 +154,7 @@ impl ChartReadBudget {
 }
 
 /// Excel's maximum worksheet row count bounds cache expansion while preserving declared trailing gaps.
-const MAX_CACHED_POINTS: usize = gridcraft_core::MAX_ROWS as usize;
+const MAX_CACHED_POINTS: usize = add_grid_core::MAX_ROWS as usize;
 
 /// The points of a cache or literal (`c` holds `ptCount`, `pts` the `<c:pt>`s), by index; missing
 /// points are `None`. Points without a valid `idx` (schema-invalid, but some writers omit it) go
@@ -285,7 +285,7 @@ fn point_matches(v: &Value, p: Option<&str>, numeric: bool) -> bool {
 /// Whether the cells a series formula refers to (on sheet `home` when unqualified) hold the
 /// cached points, one cell per point. Of a multi-level block, the innermost level is compared.
 fn live_matches(wb: &Workbook, home: usize, f: &str, p: &CachedPoints) -> bool {
-    let Ok(e) = gridcraft_formula::parse(f) else { return false };
+    let Ok(e) = add_grid_formula::parse(f) else { return false };
     let mut refs = Vec::new();
     if !ref_areas(&e, &mut refs) {
         return false;
@@ -842,7 +842,7 @@ const MAX_CACHE: u64 = 100_000;
 
 /// The sheet and range a same-workbook reference (`Sheet1!$B$2:$B$9`) names.
 fn ref_target(wb: &Workbook, sheet_idx: usize, f: &str) -> Option<(usize, RangeRef)> {
-    let e = gridcraft_formula::parse(f).ok()?;
+    let e = add_grid_formula::parse(f).ok()?;
     let Expr::Ref(r) = e else { return None };
     let si = match &r.sheet {
         SheetSel::Current => sheet_idx,
@@ -872,12 +872,12 @@ pub(crate) fn ref_values(wb: &Workbook, sheet_idx: usize, f: &str) -> Option<Vec
 }
 
 fn is_ref(f: &str) -> bool {
-    matches!(gridcraft_formula::parse(f), Ok(Expr::Ref(_)))
+    matches!(add_grid_formula::parse(f), Ok(Expr::Ref(_)))
 }
 
 /// The items of an array constant (`{1,"a";#N/A,2}`), row-major; nothing for anything else.
 fn array_items(f: &str) -> Vec<Expr> {
-    match gridcraft_formula::parse(f) {
+    match add_grid_formula::parse(f) {
         Ok(Expr::Array(rows)) => rows.into_iter().flatten().collect(),
         _ => Vec::new(),
     }
@@ -886,7 +886,7 @@ fn array_items(f: &str) -> Vec<Expr> {
 /// name, and the definition formulas would find from sheet `si` (none when undefined). `None`
 /// when it isn't a name, or names a sheet the workbook doesn't have.
 fn chart_name<'a>(wb: &'a Workbook, si: usize, f: &str) -> Option<(Option<usize>, String, Option<&'a DefinedName>)> {
-    let Ok(Expr::Name(n)) = gridcraft_formula::parse(f.trim()) else { return None };
+    let Ok(Expr::Name(n)) = add_grid_formula::parse(f.trim()) else { return None };
     // The parser has already unquoted the sheet (`'Bob''s'!Name` → `Bob's!Name`, #2012): split
     // at the last `!` (`'a!b'!Name`) and keep the name as is (`' Sales '` keeps its spaces).
     match n.rsplit_once('!') {
@@ -906,7 +906,7 @@ fn chart_name<'a>(wb: &'a Workbook, si: usize, f: &str) -> Option<(Option<usize>
 /// Microsoft 365). A workbook-scoped name is written `[0]!Name`, as Excel writes it, a
 /// sheet-scoped one `Sheet!Name`; an undefined name gets `[0]!`, as the file it came from had.
 fn chart_ref_to_file(wb: &Workbook, si: usize, f: &str) -> String {
-    let on_sheet = |i: usize, n: &str| wb.sheet(i).map(|sh| format!("{}!{n}", gridcraft_formula::quote_sheet(&sh.name)));
+    let on_sheet = |i: usize, n: &str| wb.sheet(i).map(|sh| format!("{}!{n}", add_grid_formula::quote_sheet(&sh.name)));
     match chart_name(wb, si, f) {
         Some((Some(i), n, _)) => on_sheet(i, &n).unwrap_or_else(|| crate::fmla::text_to_file(f)),
         Some((None, n, def)) => def.and_then(|d| d.scope).and_then(|i| on_sheet(i, &n)).unwrap_or_else(|| format!("{THIS_BOOK}{n}")),
@@ -932,7 +932,7 @@ fn num_data(tag: &str, f: Option<&str>, fmt: Option<&str>, wb: &Workbook, si: us
         for (i, e) in items.iter().enumerate() {
             let n = match e {
                 Expr::Number(n) => Some(*n),
-                Expr::Unary(gridcraft_formula::UnOp::Neg, x) => match **x {
+                Expr::Unary(add_grid_formula::UnOp::Neg, x) => match **x {
                     Expr::Number(n) => Some(-n),
                     _ => None,
                 },

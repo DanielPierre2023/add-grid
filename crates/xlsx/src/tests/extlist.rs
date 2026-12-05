@@ -133,7 +133,7 @@ fn a_modelled_extension_with_an_unmodelled_child_is_reported_dropped() {
 
 #[test]
 fn a_new_workbook_has_no_ext_lists() {
-    let saved = write_xlsx(&gridcraft_model::Workbook::new()).unwrap();
+    let saved = write_xlsx(&add_grid_model::Workbook::new()).unwrap();
     assert!(!part(&saved, "xl/workbook.xml").contains("extLst"));
     assert!(!part(&saved, "xl/worksheets/sheet1.xml").contains("extLst"));
 }

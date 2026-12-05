@@ -1,4 +1,4 @@
-use gridcraft_engine::Session;
+use add_grid_engine::Session;
 use serde_json::json;
 
 fn table() -> Session {
@@ -55,7 +55,7 @@ fn resize_next_to_another_table_still_works() {
     assert_eq!(ranges(&s), ["A1:C3", "D1:E2"]);
 }
 
-fn sheet(s: &Session) -> &gridcraft_engine::model::Sheet {
+fn sheet(s: &Session) -> &add_grid_engine::model::Sheet {
     s.doc().unwrap().wb.active().unwrap()
 }
 
@@ -66,7 +66,7 @@ fn names(s: &Session, table: usize) -> Vec<String> {
 fn headers(s: &Session, table: usize) -> Vec<String> {
     let sh = sheet(s);
     let r = sh.tables[table].range;
-    (r.start.col..=r.end.col).map(|c| sh.value(gridcraft_core::CellRef::new(r.start.row, c)).display()).collect()
+    (r.start.col..=r.end.col).map(|c| sh.value(add_grid_core::CellRef::new(r.start.row, c)).display()).collect()
 }
 
 fn with_headers(range: &str, row: &[&str]) -> Session {
@@ -144,8 +144,8 @@ fn resized_in_columns_get_excel_names_written_into_the_header_row() {
     assert_eq!(names(&s, ti), headers(&s, ti));
     let mut seen = std::collections::HashSet::new();
     assert!(names(&s, ti).iter().all(|n| seen.insert(n.to_lowercase())), "{:?}", names(&s, ti));
-    let bytes = gridcraft_engine::io::save_bytes(&s.doc().unwrap().wb, "t.xlsx").unwrap();
-    let (back, _) = gridcraft_engine::io::open_bytes("t.xlsx", &bytes).unwrap();
+    let bytes = add_grid_engine::io::save_bytes(&s.doc().unwrap().wb, "t.xlsx").unwrap();
+    let (back, _) = add_grid_engine::io::open_bytes("t.xlsx", &bytes).unwrap();
     let t = back.active().unwrap().tables.iter().find(|t| t.name == "Table1").unwrap();
     assert_eq!(t.columns.iter().map(|c| c.name.clone()).collect::<Vec<_>>(), names(&s, ti));
 
@@ -172,7 +172,7 @@ fn resized_in_columns_get_excel_names_written_into_the_header_row() {
     s.execute("table.resize", json!({"table": "T", "range": "A1:F3"})).unwrap();
     assert_eq!(names(&s, 0), ["x", "y", "X2", "x3", "5", "2"]);
     assert_eq!(headers(&s, 0), names(&s, 0));
-    assert!(sheet(&s).cell(gridcraft_core::CellRef::new(0, 5)).is_some_and(|c| c.formula.is_none()));
+    assert!(sheet(&s).cell(add_grid_core::CellRef::new(0, 5)).is_some_and(|c| c.formula.is_none()));
 }
 
 #[test]
@@ -187,7 +187,7 @@ fn resizing_a_table_without_a_header_row_keeps_its_names_and_data() {
     }
     let r = sheet(&s).tables[0].range;
     assert!(!sheet(&s).tables[0].header_row);
-    let to = gridcraft_core::RangeRef::new(r.start, gridcraft_core::CellRef::new(r.end.row, r.end.col + 1));
+    let to = add_grid_core::RangeRef::new(r.start, add_grid_core::CellRef::new(r.end.row, r.end.col + 1));
     let first = sheet(&s).value(r.start).display();
     s.execute("table.resize", json!({"table": "T", "range": to.a1()})).unwrap();
     assert_eq!(names(&s, 0), ["a", "b", "Column1"]);
@@ -212,10 +212,10 @@ fn resized_picture_header_is_replaced_and_its_picture_removed() {
     let mut s = with_headers("A1:B3", &["x", "y"]);
     {
         let wb = std::sync::Arc::make_mut(&mut s.doc_mut().unwrap().wb);
-        let picture = gridcraft_engine::model::CellPicture { data: vec![1, 2, 3], mime: "image/png".into(), alt: String::new() };
-        std::sync::Arc::make_mut(&mut wb.sheets[0]).set_picture(gridcraft_core::CellRef::new(0, 2), std::sync::Arc::new(picture));
+        let picture = add_grid_engine::model::CellPicture { data: vec![1, 2, 3], mime: "image/png".into(), alt: String::new() };
+        std::sync::Arc::make_mut(&mut wb.sheets[0]).set_picture(add_grid_core::CellRef::new(0, 2), std::sync::Arc::new(picture));
     }
     s.execute("table.resize", json!({"table": "T", "range": "A1:C3"})).unwrap();
-    assert!(!sheet(&s).cell_pictures.contains_key(&gridcraft_core::CellRef::new(0, 2)));
+    assert!(!sheet(&s).cell_pictures.contains_key(&add_grid_core::CellRef::new(0, 2)));
     assert_eq!(headers(&s, 0), names(&s, 0));
 }

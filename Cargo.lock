@@ -111,6 +111,265 @@ dependencies = [
 ]
 
 [[package]]
+name = "add-grid"
+version = "0.19.1"
+dependencies = [
+ "add-grid-engine",
+ "add-grid-mcp",
+ "add-grid-sandbox",
+ "add-grid-ui-egui",
+ "arboard",
+ "chrono",
+ "craft-print",
+ "craft-update",
+ "eframe",
+ "egui",
+ "fmv-macos-events",
+ "getrandom 0.4.3",
+ "image",
+ "log",
+ "muda",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "pollster 1.0.1",
+ "rfd",
+ "serde_json",
+ "winit",
+ "winresource",
+ "winsafe",
+]
+
+[[package]]
+name = "add-grid-calc"
+version = "0.19.1"
+dependencies = [
+ "add-grid-core",
+ "add-grid-formula",
+ "add-grid-functions",
+ "add-grid-model",
+ "add-grid-numfmt",
+ "log",
+]
+
+[[package]]
+name = "add-grid-chart"
+version = "0.19.1"
+dependencies = [
+ "add-grid-calc",
+ "add-grid-core",
+ "add-grid-model",
+ "add-grid-numfmt",
+ "serde",
+]
+
+[[package]]
+name = "add-grid-cli"
+version = "0.19.1"
+dependencies = [
+ "add-grid-engine",
+ "add-grid-mcp",
+ "add-grid-sandbox",
+ "log",
+ "quick-xml 0.41.0",
+ "serde_json",
+ "zip",
+]
+
+[[package]]
+name = "add-grid-core"
+version = "0.19.1"
+dependencies = [
+ "chrono",
+ "js-sys",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "add-grid-engine"
+version = "0.19.1"
+dependencies = [
+ "add-grid-calc",
+ "add-grid-chart",
+ "add-grid-core",
+ "add-grid-formula",
+ "add-grid-functions",
+ "add-grid-math",
+ "add-grid-model",
+ "add-grid-numfmt",
+ "add-grid-pdf",
+ "add-grid-xlsx",
+ "craft-csv",
+ "craft-gridcraft-format",
+ "image",
+ "log",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "unicode-segmentation",
+ "web-time",
+ "zip",
+]
+
+[[package]]
+name = "add-grid-formula"
+version = "0.19.1"
+dependencies = [
+ "add-grid-core",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "add-grid-functions"
+version = "0.19.1"
+dependencies = [
+ "add-grid-core",
+ "regex",
+]
+
+[[package]]
+name = "add-grid-math"
+version = "0.19.1"
+dependencies = [
+ "ratex-font",
+ "ratex-layout",
+ "ratex-parser",
+ "ratex-types",
+]
+
+[[package]]
+name = "add-grid-mcp"
+version = "0.19.1"
+dependencies = [
+ "add-grid-engine",
+ "craft-mcp-server",
+ "log",
+ "serde_json",
+]
+
+[[package]]
+name = "add-grid-model"
+version = "0.19.1"
+dependencies = [
+ "add-grid-core",
+ "add-grid-formula",
+ "add-grid-math",
+ "serde",
+ "serde_json",
+ "sha1 0.11.0",
+ "sha2 0.11.1",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "add-grid-numfmt"
+version = "0.19.1"
+dependencies = [
+ "add-grid-core",
+]
+
+[[package]]
+name = "add-grid-pdf"
+version = "0.19.1"
+dependencies = [
+ "craft-pdf",
+ "craft-stream-codecs",
+ "harfrust 0.12.0",
+ "sha2 0.11.1",
+ "skrifa 0.44.0",
+ "unicode-bidi",
+]
+
+[[package]]
+name = "add-grid-sandbox"
+version = "0.19.1"
+dependencies = [
+ "landlock",
+ "libc",
+ "nix",
+ "seccompiler",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "add-grid-ui-egui"
+version = "0.19.1"
+dependencies = [
+ "add-grid-chart",
+ "add-grid-engine",
+ "add-grid-xlsx",
+ "craft-behavior",
+ "craft-host",
+ "craft-keymap",
+ "craft-print",
+ "craft-theme",
+ "craft-ui",
+ "craft-update",
+ "craft-window",
+ "egui",
+ "egui_extras",
+ "egui_kittest",
+ "epaint_default_fonts",
+ "image",
+ "log",
+ "serde",
+ "serde_json",
+ "skrifa 0.44.0",
+ "sys-locale",
+ "toml",
+ "unicode-bidi",
+ "web-sys",
+ "web-time",
+ "zbus",
+]
+
+[[package]]
+name = "add-grid-web"
+version = "0.19.1"
+dependencies = [
+ "add-grid-engine",
+ "add-grid-ui-egui",
+ "craft-web-api",
+ "craft-web-host",
+ "eframe",
+ "egui",
+ "js-sys",
+ "log",
+ "rfd",
+ "serde_json",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+]
+
+[[package]]
+name = "add-grid-xlsx"
+version = "0.19.1"
+dependencies = [
+ "add-grid-core",
+ "add-grid-formula",
+ "add-grid-functions",
+ "add-grid-math",
+ "add-grid-model",
+ "craft-cfb",
+ "craft-csv",
+ "craft-drawingml",
+ "craft-math",
+ "craft-ods",
+ "craft-offcrypto",
+ "craft-opc",
+ "craft-xls",
+ "craft-xlsx",
+ "craft-xml",
+ "quick-xml 0.41.0",
+ "sha2 0.11.1",
+ "thiserror 2.0.21",
+ "zip",
+]
+
+[[package]]
 name = "adler2"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2837,265 +3096,6 @@ dependencies = [
  "presser",
  "thiserror 2.0.21",
  "windows",
-]
-
-[[package]]
-name = "gridcraft"
-version = "0.19.1"
-dependencies = [
- "arboard",
- "chrono",
- "craft-print",
- "craft-update",
- "eframe",
- "egui",
- "fmv-macos-events",
- "getrandom 0.4.3",
- "gridcraft-engine",
- "gridcraft-mcp",
- "gridcraft-sandbox",
- "gridcraft-ui-egui",
- "image",
- "log",
- "muda",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "pollster 1.0.1",
- "rfd",
- "serde_json",
- "winit",
- "winresource",
- "winsafe",
-]
-
-[[package]]
-name = "gridcraft-calc"
-version = "0.19.1"
-dependencies = [
- "gridcraft-core",
- "gridcraft-formula",
- "gridcraft-functions",
- "gridcraft-model",
- "gridcraft-numfmt",
- "log",
-]
-
-[[package]]
-name = "gridcraft-chart"
-version = "0.19.1"
-dependencies = [
- "gridcraft-calc",
- "gridcraft-core",
- "gridcraft-model",
- "gridcraft-numfmt",
- "serde",
-]
-
-[[package]]
-name = "gridcraft-cli"
-version = "0.19.1"
-dependencies = [
- "gridcraft-engine",
- "gridcraft-mcp",
- "gridcraft-sandbox",
- "log",
- "quick-xml 0.41.0",
- "serde_json",
- "zip",
-]
-
-[[package]]
-name = "gridcraft-core"
-version = "0.19.1"
-dependencies = [
- "chrono",
- "js-sys",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "gridcraft-engine"
-version = "0.19.1"
-dependencies = [
- "craft-csv",
- "craft-gridcraft-format",
- "gridcraft-calc",
- "gridcraft-chart",
- "gridcraft-core",
- "gridcraft-formula",
- "gridcraft-functions",
- "gridcraft-math",
- "gridcraft-model",
- "gridcraft-numfmt",
- "gridcraft-pdf",
- "gridcraft-xlsx",
- "image",
- "log",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "unicode-segmentation",
- "web-time",
- "zip",
-]
-
-[[package]]
-name = "gridcraft-formula"
-version = "0.19.1"
-dependencies = [
- "gridcraft-core",
- "serde",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "gridcraft-functions"
-version = "0.19.1"
-dependencies = [
- "gridcraft-core",
- "regex",
-]
-
-[[package]]
-name = "gridcraft-math"
-version = "0.19.1"
-dependencies = [
- "ratex-font",
- "ratex-layout",
- "ratex-parser",
- "ratex-types",
-]
-
-[[package]]
-name = "gridcraft-mcp"
-version = "0.19.1"
-dependencies = [
- "craft-mcp-server",
- "gridcraft-engine",
- "log",
- "serde_json",
-]
-
-[[package]]
-name = "gridcraft-model"
-version = "0.19.1"
-dependencies = [
- "gridcraft-core",
- "gridcraft-formula",
- "gridcraft-math",
- "serde",
- "serde_json",
- "sha1 0.11.0",
- "sha2 0.11.1",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "gridcraft-numfmt"
-version = "0.19.1"
-dependencies = [
- "gridcraft-core",
-]
-
-[[package]]
-name = "gridcraft-pdf"
-version = "0.19.1"
-dependencies = [
- "craft-pdf",
- "craft-stream-codecs",
- "harfrust 0.12.0",
- "sha2 0.11.1",
- "skrifa 0.44.0",
- "unicode-bidi",
-]
-
-[[package]]
-name = "gridcraft-sandbox"
-version = "0.19.1"
-dependencies = [
- "landlock",
- "libc",
- "nix",
- "seccompiler",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "gridcraft-ui-egui"
-version = "0.19.1"
-dependencies = [
- "craft-behavior",
- "craft-host",
- "craft-keymap",
- "craft-print",
- "craft-theme",
- "craft-ui",
- "craft-update",
- "craft-window",
- "egui",
- "egui_extras",
- "egui_kittest",
- "epaint_default_fonts",
- "gridcraft-chart",
- "gridcraft-engine",
- "gridcraft-xlsx",
- "image",
- "log",
- "serde",
- "serde_json",
- "skrifa 0.44.0",
- "sys-locale",
- "toml",
- "unicode-bidi",
- "web-sys",
- "web-time",
- "zbus",
-]
-
-[[package]]
-name = "gridcraft-web"
-version = "0.19.1"
-dependencies = [
- "craft-web-api",
- "craft-web-host",
- "eframe",
- "egui",
- "gridcraft-engine",
- "gridcraft-ui-egui",
- "js-sys",
- "log",
- "rfd",
- "serde_json",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
-]
-
-[[package]]
-name = "gridcraft-xlsx"
-version = "0.19.1"
-dependencies = [
- "craft-cfb",
- "craft-csv",
- "craft-drawingml",
- "craft-math",
- "craft-ods",
- "craft-offcrypto",
- "craft-opc",
- "craft-xls",
- "craft-xlsx",
- "craft-xml",
- "gridcraft-core",
- "gridcraft-formula",
- "gridcraft-functions",
- "gridcraft-math",
- "gridcraft-model",
- "quick-xml 0.41.0",
- "sha2 0.11.1",
- "thiserror 2.0.21",
- "zip",
 ]
 
 [[package]]
@@ -8251,7 +8251,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 name = "xtask"
 version = "0.19.1"
 dependencies = [
- "gridcraft-engine",
+ "add-grid-engine",
  "serde_json",
 ]
 

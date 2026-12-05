@@ -2,18 +2,18 @@
 //! typing LaTeX, the quick-insert buttons, the error in the preview, inserting, and editing an
 //! equation by double-clicking it.
 
+use add_grid_engine::Session;
+use add_grid_engine::model::{ObjKind, ObjRef, Shape, ShapeKind};
+use add_grid_ui_egui::{SheetApp, chartview, grid::Geo};
 use egui::{Event, Key, Modifiers, PointerButton, Pos2, os::OperatingSystem, vec2};
 use egui_kittest::kittest::Queryable as _;
-use gridcraft_engine::Session;
-use gridcraft_engine::model::{ObjKind, ObjRef, Shape, ShapeKind};
-use gridcraft_ui_egui::{SheetApp, chartview, grid::Geo};
 use serde_json::{Value as Json, json};
 
 type Harness = egui_kittest::Harness<'static, SheetApp>;
 
 fn harness(s: Session) -> Harness {
     let mut h = egui_kittest::Harness::builder()
-        .with_context_setup(gridcraft_ui_egui::framework::install_headless)
+        .with_context_setup(add_grid_ui_egui::framework::install_headless)
         .with_os(OperatingSystem::Mac)
         .with_size(vec2(1400.0, 900.0))
         .with_step_dt(1.0 / 60.0)
@@ -182,7 +182,7 @@ fn the_gallery_inserts_its_examples() {
     h.run_steps(3);
     let eqs = equations(&h);
     assert_eq!(eqs.len(), 1, "one gallery example inserted");
-    assert_eq!(eqs[0].text, gridcraft_engine::math::GALLERY[0].1);
+    assert_eq!(eqs[0].text, add_grid_engine::math::GALLERY[0].1);
 }
 
 #[test]

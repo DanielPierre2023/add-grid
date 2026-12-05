@@ -1,4 +1,4 @@
-name: GridCraft unsigned nightly
+name: ADD Grid unsigned nightly
 
 # Enabled for supervised manual runs by the reviewed manual actor only; no schedule yet.
 # A later explicit opt-in may add a cadence (and turn on nightly-dispatch.yml with it).
@@ -12,7 +12,7 @@ jobs:
   unsigned:
     # Actual context guards only; no inherited/platform secrets.
     if: >-
-      github.repository == 'storytold/gridcraft' &&
+      github.repository == 'DanielPierre2023/add-grid' &&
       github.ref == 'refs/heads/main' && github.ref_type == 'branch' &&
       (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     # Maximum for the reusable workflow. Its compiler narrows to contents/actions read;
@@ -25,7 +25,7 @@ jobs:
     uses: storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@bf94b15b708089b95c4e2d1c978e66ecf1f2f4f3
     with:
       tooling-revision: bf94b15b708089b95c4e2d1c978e66ecf1f2f4f3
-      app-name: gridcraft
+      app-name: add-grid
       manual-actors: '["bflatastic","dylanmtaylor","echelon","FredApps","skylartaylor"]'
       craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
       # One producer run builds every listed platform for one all-or-nothing release. The pin is the

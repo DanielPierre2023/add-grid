@@ -1,11 +1,11 @@
 //! New Formatting Rule: the 2-/3-colour scale branch and in-place editing.
 
+use add_grid_engine::Session;
+use add_grid_engine::model::{CfRule, CfValueKind, Color};
+use add_grid_ui_egui::SheetApp;
+use add_grid_ui_egui::i18n::Language;
 use egui::vec2;
 use egui_kittest::kittest::Queryable;
-use gridcraft_engine::Session;
-use gridcraft_engine::model::{CfRule, CfValueKind, Color};
-use gridcraft_ui_egui::SheetApp;
-use gridcraft_ui_egui::i18n::Language;
 use serde_json::json;
 
 fn harness() -> egui_kittest::Harness<'static, SheetApp> {

@@ -1,9 +1,9 @@
 //! Native ink remains editable after XLSX saves, including a save after an unrelated cell edit.
 
-use gridcraft_engine::Session;
-use gridcraft_engine::cmd::draw::{ink_points, ink_width};
-use gridcraft_engine::core::{CellRef, Value};
-use gridcraft_engine::model::{Shape, ShapeKind};
+use add_grid_engine::Session;
+use add_grid_engine::cmd::draw::{ink_points, ink_width};
+use add_grid_engine::core::{CellRef, Value};
+use add_grid_engine::model::{Shape, ShapeKind};
 use serde_json::json;
 
 fn workbook() -> Session {

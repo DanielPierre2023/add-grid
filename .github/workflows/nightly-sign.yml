@@ -1,4 +1,4 @@
-name: GridCraft release-ref nightly signer
+name: ADD Grid release-ref nightly signer
 
 # Enabled for supervised manual dispatch on the dedicated nightly-signer branch, which only ever
 # fast-forwards to reviewed main commits (never the stable release branch).
@@ -18,14 +18,14 @@ on:
 permissions: {}
 
 concurrency:
-  group: gridcraft-nightly-release
+  group: add-grid-nightly-release
   cancel-in-progress: false
 
 jobs:
   release:
     # Actual context guards: official repository, manual dispatch, real nightly-signer branch.
     if: >-
-      github.repository == 'storytold/gridcraft' &&
+      github.repository == 'DanielPierre2023/add-grid' &&
       github.event_name == 'workflow_dispatch' &&
       github.ref == 'refs/heads/nightly-signer' && github.ref_type == 'branch'
     permissions:
@@ -37,7 +37,7 @@ jobs:
     uses: storytold/craft-common-actions/.github/workflows/nightly-release.yml@bf94b15b708089b95c4e2d1c978e66ecf1f2f4f3
     with:
       tooling-revision: bf94b15b708089b95c4e2d1c978e66ecf1f2f4f3
-      app-name: gridcraft
+      app-name: add-grid
       producer_run_id: ${{ inputs.producer_run_id }}
       producer_run_attempt: ${{ inputs.producer_run_attempt }}
     # Forward exactly the secrets the signer's sign steps read, named explicitly (never `inherit`),

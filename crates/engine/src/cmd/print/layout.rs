@@ -9,10 +9,10 @@ pub(super) const DENSE_BLOCK: u64 = 60_000;
 
 // ---------------------------------------------------------------- paper
 
-/// Paper size in points, as named (see `gridcraft_model::paper`); unknown names, and the empty
+/// Paper size in points, as named (see `add_grid_model::paper`); unknown names, and the empty
 /// name of a file that stated no paper, fall back to Letter.
 pub fn paper_size(name: &str) -> (f32, f32) {
-    gridcraft_model::paper::size_pt(name).unwrap_or((612.0, 792.0))
+    add_grid_model::paper::size_pt(name).unwrap_or((612.0, 792.0))
 }
 
 // ---------------------------------------------------------------- layout

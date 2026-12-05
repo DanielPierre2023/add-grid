@@ -53,11 +53,11 @@ pub fn builtin_id(code: &str) -> Option<u32> {
     BUILTIN_FORMATS.iter().find(|(i, c)| *c == code && !matches!(i, 5..=8 | 42 | 44)).map(|(i, _)| *i)
 }
 
-pub use gridcraft_core::color::INDEXED;
+pub use add_grid_core::color::INDEXED;
 
 /// Paper sizes (`pageSetup paperSize`) we name. ID 12/13 are the JIS B4/B5 that
 /// `pageLayout.pageSetup` calls `B4`/`B5`; 42 is ISO B4, and 43–88 are the Japanese postcards,
-/// envelopes and B6. Their sizes are in `gridcraft_model::paper`, under the same names. 34 is
+/// envelopes and B6. Their sizes are in `add_grid_model::paper`, under the same names. 34 is
 /// ECMA-376's "B5 envelope (176 mm by 250 mm)": the ISO B5 size, so it reads as `B5 (ISO)`.
 const PAPERS: [(u32, &str); 23] = [
     (1, "Letter"),
@@ -89,9 +89,9 @@ pub fn paper_name(id: u32) -> Option<&'static str> {
     PAPERS.iter().find(|(i, _)| *i == id).map(|(_, n)| *n)
 }
 
-/// The file ID for a paper name, spelled any way [`gridcraft_model::paper::canonical`] takes.
+/// The file ID for a paper name, spelled any way [`add_grid_model::paper::canonical`] takes.
 pub fn paper_id(name: &str) -> Option<u32> {
-    let name = gridcraft_model::paper::canonical(name)?;
+    let name = add_grid_model::paper::canonical(name)?;
     PAPERS.iter().find(|(_, n)| *n == name).map(|(i, _)| *i)
 }
 
@@ -326,7 +326,7 @@ mod tests {
     /// has no upright ISO B6 id (35 is the B6 envelope stated wide), so `B6 (ISO)` alone has none.
     #[test]
     fn every_shared_paper_has_an_xlsx_id() {
-        for (name, _, _) in gridcraft_model::paper::PAPERS {
+        for (name, _, _) in add_grid_model::paper::PAPERS {
             let id = paper_id(name);
             if name == "B6 (ISO)" {
                 assert_eq!(id, None);
@@ -349,7 +349,7 @@ mod tests {
 
     #[test]
     fn builtin_format_ids() {
-        // The one table of built-in formats (gridcraft-numfmt has none: file formats do not depend on it).
+        // The one table of built-in formats (add-grid-numfmt has none: file formats do not depend on it).
         assert_eq!((0..=60).filter(|&id| builtin_format(id).is_some()).count(), 36);
         assert_eq!(builtin_format(0), Some("General"));
         assert_eq!(builtin_format(22), Some("m/d/yyyy h:mm"));

@@ -2,10 +2,10 @@
 //! inside the dialog, and only the visible rules are laid out, instead of one row per rule
 //! making the window as tall as the whole list and the application window go blank.
 
+use add_grid_engine::Session;
+use add_grid_ui_egui::SheetApp;
 use egui::{Event, Modifiers, MouseWheelSource, MouseWheelUnit, PointerButton, Pos2, Rect, TouchPhase, Vec2, pos2, vec2};
 use egui_kittest::kittest::Queryable;
-use gridcraft_engine::Session;
-use gridcraft_ui_egui::SheetApp;
 use serde_json::json;
 
 type Harness = egui_kittest::Harness<'static, SheetApp>;

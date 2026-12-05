@@ -1,5 +1,5 @@
 use super::{CellRef, EngineError, Json, RangeRef, Result, Session, TableColumn, TotalsFn, Value, bad, edit, json, ok, str_param, target_range};
-use gridcraft_model::Cell;
+use add_grid_model::Cell;
 
 pub(super) fn table_resize(s: &mut Session, p: &Json) -> Result<Json> {
     let r = str_param(p, "range").and_then(RangeRef::parse).ok_or_else(|| bad("table.resize", "missing `range`"))?;
@@ -178,7 +178,7 @@ pub(super) fn from_csv(s: &mut Session, p: &Json) -> Result<Json> {
                     for k in m.keys() {
                         if !seen.contains(k.as_str()) {
                             // Stop collecting at the column limit.
-                            if keys.len() >= gridcraft_core::MAX_COLS as usize {
+                            if keys.len() >= add_grid_core::MAX_COLS as usize {
                                 return Err(EngineError::Other("The data has more fields than a sheet has columns.".into()));
                             }
                             seen.insert(k.as_str());
@@ -187,7 +187,7 @@ pub(super) fn from_csv(s: &mut Session, p: &Json) -> Result<Json> {
                     }
                 }
             }
-            if arr.len() as u64 + 1 > u64::from(gridcraft_core::MAX_ROWS) {
+            if arr.len() as u64 + 1 > u64::from(add_grid_core::MAX_ROWS) {
                 return Err(EngineError::Other("The data has more rows than a sheet has.".into()));
             }
             if (arr.len() as u64 + 1).saturating_mul(keys.len().max(1) as u64) > MAX_IMPORT_CELLS {
@@ -202,10 +202,10 @@ pub(super) fn from_csv(s: &mut Session, p: &Json) -> Result<Json> {
             let delim = str_param(p, "delimiter")
                 .and_then(|d| d.chars().next())
                 .unwrap_or(if text.lines().next().is_some_and(|l| l.contains('\t')) { '\t' } else { ',' });
-            let opts = gridcraft_xlsx::CsvOptions { delimiter: delim as u8, max_used_cells: Some(MAX_IMPORT_CELLS), ..Default::default() };
+            let opts = add_grid_xlsx::CsvOptions { delimiter: delim as u8, max_used_cells: Some(MAX_IMPORT_CELLS), ..Default::default() };
             // The cell limit is enforced while parsing, before an oversized file is stored.
-            let wb = gridcraft_xlsx::read_csv(&bytes, &opts).map_err(|e| match e {
-                gridcraft_xlsx::IoError::TooLarge(_) => too_many_cells(),
+            let wb = add_grid_xlsx::read_csv(&bytes, &opts).map_err(|e| match e {
+                add_grid_xlsx::IoError::TooLarge(_) => too_many_cells(),
                 e => EngineError::Other(e.to_string()),
             })?;
             let sh = wb.sheet(0).ok_or(EngineError::NoDocument)?;

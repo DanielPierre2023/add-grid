@@ -1,6 +1,6 @@
 {
   "schema": "craft-nightly-release-policy/v3",
-  "repository": "storytold/gridcraft",
+  "repository": "DanielPierre2023/add-grid",
   "repository_id": 1408285582,
   "producer_workflow_id": 429713469,
   "producer_workflow_path": ".github/workflows/nightly.yml",
@@ -19,8 +19,8 @@
   "max_age_seconds": 86400,
   "candidate_policy": {
     "schema": "craft-nightly-candidate-policy/v3",
-    "epoch": "gridcraft-nightly-20261124",
-    "repository": "storytold/gridcraft",
+    "epoch": "add-grid-nightly-20261124",
+    "repository": "DanielPierre2023/add-grid",
     "branch": "main",
     "required_workflows": [
       {
@@ -37,10 +37,10 @@
     ],
     "sonar": {
       "organization": "storytold",
-      "project": "storytold_gridcraft",
+      "project": "storytold_add_grid",
       "app_id": 12526,
       "check_name": "SonarCloud Code Analysis",
-      "details_url": "https://sonarcloud.io/dashboard?id=storytold_gridcraft&branch=main",
+      "details_url": "https://sonarcloud.io/dashboard?id=storytold_add_grid&branch=main",
       "issue_types": [
         "VULNERABILITY"
       ],

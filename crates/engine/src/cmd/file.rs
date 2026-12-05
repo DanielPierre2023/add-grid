@@ -57,7 +57,7 @@ fn open(s: &mut Session, p: &Json) -> Result<Json> {
         s.ui_requests.push(crate::UiRequest::Dialog("open".into(), json!({})));
         return ok();
     };
-    let encrypted = gridcraft_xlsx::sniff(&bytes) == gridcraft_xlsx::Format::Encrypted;
+    let encrypted = add_grid_xlsx::sniff(&bytes) == add_grid_xlsx::Format::Encrypted;
     let (mut wb, warnings) = crate::io::open_bytes_with(&name, &bytes, str_param(p, "password"), bool_param(p, "csvAsText").unwrap_or(false))?;
     // A password to modify: the right one or a read-only open, or the workbook doesn't open.
     let mut read_only = false;
@@ -82,7 +82,7 @@ fn open(s: &mut Session, p: &Json) -> Result<Json> {
     };
     let imported =
         matches!(crate::io::FileKind::from_path(&name), Some(crate::io::FileKind::Ods | crate::io::FileKind::Xlsb | crate::io::FileKind::Xls))
-            || matches!(gridcraft_xlsx::sniff(&bytes), gridcraft_xlsx::Format::Ods | gridcraft_xlsx::Format::Xlsb | gridcraft_xlsx::Format::Xls);
+            || matches!(add_grid_xlsx::sniff(&bytes), add_grid_xlsx::Format::Ods | add_grid_xlsx::Format::Xlsb | add_grid_xlsx::Format::Xls);
     let title = if imported {
         format!("{} (imported).xlsx", std::path::Path::new(&name).file_stem().and_then(std::ffi::OsStr::to_str).unwrap_or("Book"))
     } else {
@@ -103,7 +103,7 @@ fn open(s: &mut Session, p: &Json) -> Result<Json> {
     if read_only {
         doc.read_only_source = str_param(p, "path").map(str::to_string);
     }
-    if crate::io::FileKind::from_path(&name).is_none() && gridcraft_xlsx::sniff(&bytes) == gridcraft_xlsx::Format::Xlsx {
+    if crate::io::FileKind::from_path(&name).is_none() && add_grid_xlsx::sniff(&bytes) == add_grid_xlsx::Format::Xlsx {
         doc.content_kind = Some(crate::io::FileKind::Xlsx);
     }
     let i = s.add_document(doc);
@@ -150,7 +150,7 @@ fn save(s: &mut Session, p: &Json) -> Result<Json> {
     // The document's own file keeps the format its content had when opened; any other path
     // goes by its extension. Relative paths to linked workbooks are rewritten for the new folder.
     let kind = crate::io::FileKind::from_path(&path).or(d.content_kind.filter(|_| d.path.as_deref() == Some(path.as_str())));
-    let rebased = crate::io::source_dir(&path).and_then(|f| gridcraft_xlsx::rebase_links(&d.wb, &f));
+    let rebased = crate::io::source_dir(&path).and_then(|f| add_grid_xlsx::rebase_links(&d.wb, &f));
     let wb = rebased.as_ref().unwrap_or(&d.wb);
     let bytes = match kind {
         Some(kind) => crate::io::save_bytes_as(wb, &path, kind)?,
@@ -183,16 +183,16 @@ fn save(s: &mut Session, p: &Json) -> Result<Json> {
 }
 
 /// Shown when a workbook with a Distinct Count PivotTable value field is saved as .xlsx for the first time (#3336): the
-/// file stores a plain Count that only GridCraft's private marker turns back into Distinct Count.
-const DISTINCT_COUNT_NOTICE: &str = "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only GridCraft reads, so Excel's Refresh turns it into a plain count.";
+/// file stores a plain Count that only ADD Grid's private marker turns back into Distinct Count.
+const DISTINCT_COUNT_NOTICE: &str = "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only ADD Grid reads, so Excel's Refresh turns it into a plain count.";
 
 /// Every Distinct Count value field of the workbook, as (sheet, pivot, value) positions.
-fn distinct_count_fields(wb: &gridcraft_model::Workbook) -> Vec<(usize, usize, usize)> {
+fn distinct_count_fields(wb: &add_grid_model::Workbook) -> Vec<(usize, usize, usize)> {
     let mut fields = Vec::new();
     for (si, sheet) in wb.sheets.iter().enumerate() {
         for (pi, pt) in sheet.pivots.iter().enumerate() {
             for (vi, v) in pt.values.iter().enumerate() {
-                if v.func == gridcraft_model::PivotFunc::DistinctCount {
+                if v.func == add_grid_model::PivotFunc::DistinctCount {
                     fields.push((si, pi, vi));
                 }
             }
@@ -285,9 +285,9 @@ fn options(s: &mut Session, _: &Json) -> Result<Json> {
     let calculation = s.active().map(|d| {
         let c = &d.wb.calc;
         let mode = match c.mode {
-            gridcraft_model::CalcMode::Automatic => "automatic",
-            gridcraft_model::CalcMode::AutomaticExceptTables => "automaticExceptTables",
-            gridcraft_model::CalcMode::Manual => "manual",
+            add_grid_model::CalcMode::Automatic => "automatic",
+            add_grid_model::CalcMode::AutomaticExceptTables => "automaticExceptTables",
+            add_grid_model::CalcMode::Manual => "manual",
         };
         json!({"mode": mode, "iterative": c.iterative, "maxIterations": c.max_iterations, "maxChange": c.max_change, "precisionAsDisplayed": c.precision_as_displayed})
     });

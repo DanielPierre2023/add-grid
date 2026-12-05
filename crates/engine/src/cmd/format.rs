@@ -1,7 +1,7 @@
 //! Formatting: Home › Font, Alignment, Number, Styles, Cells › Format.
 
-use gridcraft_core::{CellRef, RangeRef};
-use gridcraft_model::{BorderLine, BorderStyle, Borders, Color, Fill, HAlign, NumFmt, Style, StyleId, Theme, Underline, VAlign, VertAlign};
+use add_grid_core::{CellRef, RangeRef};
+use add_grid_model::{BorderLine, BorderStyle, Borders, Color, Fill, HAlign, NumFmt, Style, StyleId, Theme, Underline, VAlign, VertAlign};
 use serde_json::{Value as Json, json};
 
 use super::{
@@ -701,9 +701,7 @@ fn merge(s: &mut Session, p: &Json, how: &str) -> Result<Json> {
                 .cells
                 .iter_range(reach)
                 // A Python cell's result is blocked and unblocked like a formula's.
-                .filter(|(_, x)| {
-                    (x.formula.is_some() || x.py.is_some()) && x.value == gridcraft_core::Value::Error(gridcraft_core::CellError::Spill)
-                });
+                .filter(|(_, x)| (x.formula.is_some() || x.py.is_some()) && x.value == add_grid_core::Value::Error(add_grid_core::CellError::Spill));
             touched.extend(blocked.map(|(c, _)| (sheet, c)));
         }
         cx.changed.extend(touched);
@@ -802,7 +800,7 @@ fn widen_for_numbers(s: &mut Session, p: &Json) -> Result<Json> {
                     break;
                 }
                 budget -= 1;
-                if !matches!(sh.value_ref(c), Some(gridcraft_core::Value::Number(_)))
+                if !matches!(sh.value_ref(c), Some(add_grid_core::Value::Number(_)))
                     || sh.cols.get(&c.col).is_some_and(|i| i.custom || i.hidden)
                     || in_merge(c)
                 {
@@ -834,10 +832,10 @@ fn widen_for_numbers(s: &mut Session, p: &Json) -> Result<Json> {
 }
 
 /// Adds or removes one decimal place in the number format (Increase/Decrease Decimal).
-pub fn adjust_decimals(code: &str, value: &gridcraft_core::Value, delta: i32) -> String {
+pub fn adjust_decimals(code: &str, value: &add_grid_core::Value, delta: i32) -> String {
     if code == "General" {
         // Start from the displayed number of decimals.
-        let text = value.as_f64().map(gridcraft_core::number_to_text).unwrap_or_default();
+        let text = value.as_f64().map(add_grid_core::number_to_text).unwrap_or_default();
         let dec = text.split_once('.').map_or(0, |(_, d)| d.len()) as i32;
         let n = (dec + delta).max(0) as usize;
         return if n == 0 { "0".into() } else { format!("0.{}", "0".repeat(n)) };
@@ -908,7 +906,7 @@ fn decimals(s: &mut Session, p: &Json, delta: i32) -> Result<Json> {
     set_fmt(s, p, &new)
 }
 
-pub use gridcraft_model::points_to_chars;
+pub use add_grid_model::points_to_chars;
 
 mod cell_styles;
 mod sizes;
@@ -942,7 +940,7 @@ mod tests {
 
     #[test]
     fn decimal_steps() {
-        let v = gridcraft_core::Value::Number(1.5);
+        let v = add_grid_core::Value::Number(1.5);
         assert_eq!(adjust_decimals("General", &v, 1), "0.00");
         assert_eq!(adjust_decimals("General", &v, -1), "0");
         assert_eq!(adjust_decimals("0", &v, 1), "0.0");
@@ -969,7 +967,7 @@ mod tests {
         let text = s.execute("cell.get", json!({"cell": "A1"})).unwrap()["text"].as_str().unwrap().to_string();
         assert_eq!(text, "3.141592650");
         assert!(w > default, "the column widens for {text}: {w} vs {default}");
-        assert!(w >= approx_text_width(&text, gridcraft_model::DEFAULT_FONT_SIZE, false), "and fits it");
+        assert!(w >= approx_text_width(&text, add_grid_model::DEFAULT_FONT_SIZE, false), "and fits it");
         assert!(!custom, "it isn't a width set by hand, so it can widen again");
         s.execute("home.increaseDecimal", json!({"range": "A1"})).unwrap();
         assert!(col(&s, 0).0 > w, "one more decimal, a little wider again");

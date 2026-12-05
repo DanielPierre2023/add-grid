@@ -22,14 +22,14 @@ pub struct KeptOut {
 }
 
 impl KeptOut {
-    /// Reserves a part name GridCraft writes itself, so kept parts don't take it. False when it is
+    /// Reserves a part name ADD Grid writes itself, so kept parts don't take it. False when it is
     /// taken.
     pub fn reserve(&mut self, name: &str) -> bool {
         self.used.insert(name.to_ascii_lowercase())
     }
 
     /// Reserves the VML shape blocks the kept header and footer drawings of `wb` use, so that the
-    /// notes drawings GridCraft writes don't reuse their shape ids.
+    /// notes drawings ADD Grid writes don't reuse their shape ids.
     pub fn reserve_vml_blocks(&mut self, wb: &Workbook) {
         let vmls =
             wb.sheets.iter().filter_map(|s| s.preserved.as_deref()).flat_map(|p| &p.parts).filter(|q| q.content_type.eq_ignore_ascii_case(CT_VML));
@@ -409,8 +409,8 @@ fn chart_sheet_usable(wb: &Workbook, p: &Preserved, s: &PreservedSheet, usable: 
 }
 
 /// The kept original of the embedded chart `ch` of `sheet`, when it can be written in place of
-/// GridCraft's chart part: the chart is unchanged since it was read (moving or resizing it only
-/// changes the drawing, which GridCraft writes), every sheet the kept formulas name still exists
+/// ADD Grid's chart part: the chart is unchanged since it was read (moving or resizing it only
+/// changes the drawing, which ADD Grid writes), every sheet the kept formulas name still exists
 /// under the same name (a rename or delete would leave them pointing at nothing), and the kept
 /// XML still parses. `None` means: write the chart from the model.
 pub fn kept_chart<'a>(wb: &Workbook, sheet: &'a Sheet, ch: &Chart) -> Option<&'a PreservedChart> {
@@ -422,7 +422,7 @@ pub fn kept_chart<'a>(wb: &Workbook, sheet: &'a Sheet, ch: &Chart) -> Option<&'a
     names.iter().flatten().all(|n| wb.sheets.iter().any(|w| same_sheet(&w.name, n))).then_some(k)
 }
 
-/// Writes a kept chart (see [`kept_chart`]): the chart part as `name` (the name GridCraft's writer
+/// Writes a kept chart (see [`kept_chart`]): the chart part as `name` (the name ADD Grid's writer
 /// gives that chart), the parts behind it under fresh names. Returns the id of the drawing's new
 /// relationship to it.
 pub fn write_kept_chart(k: &PreservedChart, name: &str, drawing_rels: &mut Rels, out: &mut Out) -> String {

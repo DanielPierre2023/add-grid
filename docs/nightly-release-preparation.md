@@ -8,7 +8,7 @@ adapted from `storytold/photocraft#16594`. `producer_workflow_id` is the registe
 `nightly.yml` workflow id, read with:
 
 ```bash
-gh api repos/storytold/gridcraft/actions/workflows/nightly.yml --jq .id
+gh api repos/DanielPierre2023/add-grid/actions/workflows/nightly.yml --jq .id
 ```
 
 The callers pass no platform secrets. The unsigned reusable caller's maximum OIDC/attestation
@@ -61,24 +61,24 @@ any Sonar debt snapshot) before `nightly-signer` is advanced to it.
 
 | Field | Value | Source |
 |---|---|---|
-| `repository_id` | `1408285582` | `gh api repos/storytold/gridcraft --jq .id` |
-| `producer_workflow_id` | `429713469` | `gh api repos/storytold/gridcraft/actions/workflows/nightly.yml` (path `.github/workflows/nightly.yml`, state `active`) |
+| `repository_id` | `1408285582` | `gh api repos/DanielPierre2023/add-grid --jq .id` |
+| `producer_workflow_id` | `429713469` | `gh api repos/DanielPierre2023/add-grid/actions/workflows/nightly.yml` (path `.github/workflows/nightly.yml`, state `active`) |
 | `producer_tooling_revision`, `signer_tooling_revision`, `producer_workflow_ref` | `3dee1822…` (the signer Windows fix (#375)) | The callers' pin |
 | `manual_actors` / `automatic_signer_actors` | the five release managers / `[]` | release-managers team (id 19837241) members who can push; equals the producer caller's `manual-actors` |
 | `max_age_seconds`, `max_artifact_bytes` | `86400`, `2147483648` | Go-live checklist |
 | `platforms` | three rows | Suite stable identities (Windows Authenticode publisher subject, Linux OpenPGP release key fingerprint, macOS Apple Developer ID team `DJ6XS33FX8`) |
 | `candidate_policy.required_workflows` | CI (`ci.yml`, workflow `380135773`), 1 job (`gate / gate (ubuntu-24.04)`) | Workflow list API and recent green main push run |
-| `candidate_policy.sonar` | `storytold` / `storytold_gridcraft`, app `12526` | `sonar-project.properties`; the SonarCloud check on main commits |
+| `candidate_policy.sonar` | `storytold` / `storytold_add_grid`, app `12526` | `sonar-project.properties`; the SonarCloud check on main commits |
 | Sonar `issue_types` / `debt` | `VULNERABILITY` / `[]` | Refresh from `api/issues/search` on main before promoting to `release` |
 
 ## Ownership and interface
 
 - `.github/workflows/nightly.yml`: default-main registration of the unsigned producer, named
-  `GridCraft unsigned nightly`, enabled for manual dispatch by `manual-actors`; no signing secrets
+  `ADD Grid unsigned nightly`, enabled for manual dispatch by `manual-actors`; no signing secrets
   may be passed or inherited.
 - `.github/workflows/nightly-sign.yml`: top-level signer registration, enabled for manual dispatch
   on `nightly-signer`, which carries a reviewed main commit. It rejects wrong repository/event/actual branch,
-  including same-name tags. Its constant whole-run concurrency (`gridcraft-nightly-release`) is distinct
+  including same-name tags. Its constant whole-run concurrency (`add-grid-nightly-release`) is distinct
   from stable, cancellation is off and `queue: max` must be hosted-qualified. The caller itself passes no
   credentials; only the shared callee's sign jobs bind the `release` environment.
 - Shared reusable entrypoints are `nightly-unsigned.yml` and `nightly-release.yml` in
@@ -87,27 +87,27 @@ any Sonar debt snapshot) before `nightly-signer` is advanced to it.
 
 ## Local regression checks
 
-`python3 packaging/nightly-release-tests.py` verifies the GridCraft nightly source contract:
+`python3 packaging/nightly-release-tests.py` verifies the ADD Grid nightly source contract:
 - Both callers share one pinned 40-hex commit in `uses` and `tooling-revision`.
 - No cache actions, cache setup options, `environment:`, or `secrets` appear in the callers.
 - No nightly schedule is registered.
 - Producer and signer keep their exact context guards (every `if:` form and continuation line is read).
 - Manual actors are exactly the reviewed release managers in both `nightly.yml` and `.github/nightly-signing-policy.json`, with `automatic_signer_actors` empty.
-- Root serialization in `nightly-sign.yml` remains literal (`group: gridcraft-nightly-release`, `cancel-in-progress: false`); it carries no `queue:` key while actionlint 1.7.12 rejects that key, and the value is re-added when the hosted queue is qualified.
+- Root serialization in `nightly-sign.yml` remains literal (`group: add-grid-nightly-release`, `cancel-in-progress: false`); it carries no `queue:` key while actionlint 1.7.12 rejects that key, and the value is re-added when the hosted queue is qualified.
 - Installed policy v3 fields, bounds, platforms, candidate workflows, and Sonar identity match `sonar-project.properties` and the callers.
 - The `nightly-signer` trust-closure scan: no app workflow binds `environment:`, only
   `nightly-sign.yml` calls `nightly-release.yml` at a 40-hex SHA, and the only caller of the
   shared stable `release.yml` is `release.yml`.
 
-## GridCraft's nightly-v1 flavor (the same branch)
+## ADD Grid's nightly-v1 flavor (the same branch)
 
 On top of the callers above, this branch makes the app a real `nightly-v1` channel: a nightly build is a
 separate identity with its own data root, and every format starts it through the flavor's launch
 protocol. None of this changes stable's behavior or the callers' authority.
 
-**Identity and version line.** `build.rs` maps `GRIDCRAFT_BUILD_CHANNEL=nightly-v1` to
-`cfg(gridcraft_nightly_v1)` and refuses any other value; a nightly build requires the prepared
-`GRIDCRAFT_VERSION` and answers `--version` with exactly `GridCraft <version> (nightly-v1)` — plain,
+**Identity and version line.** `build.rs` maps `ADD_GRID_BUILD_CHANNEL=nightly-v1` to
+`cfg(add_grid_nightly_v1)` and refuses any other value; a nightly build requires the prepared
+`ADD_GRID_VERSION` and answers `--version` with exactly `ADD Grid <version> (nightly-v1)` — plain,
 and in the Launcher's `--launch-profile nightly-v1 --profile-root <abs> --version` form, before any
 root validation, logging, window or token. `packaging/nightly-common.sh`, `macos/nightly-verify.sh`
 and `windows/nightly.ps1` compare that exact line, so the packaged scripts and the binary cannot
@@ -117,33 +117,33 @@ disagree. Stable still prints its Cargo version.
 (separate tokens, refused in any other form) and keeps settings, prefs, logs and the control token
 inside that folder; `profile_root` refuses the stable rows in both directions, a relative or
 traversing root, a root that resolves through a link into a fenced folder, an inherited
-`FLATPAK_ID` other than `ai.storyteller.gridcraft.nightly`, and the running installation. Users get
-`${XDG_DATA_HOME:-$HOME/.local/share}/gridcraft-nightly/profile`, a sibling of stable's
-`<xdg>/gridcraft`, never an ancestor.
+`FLATPAK_ID` other than `com.addindividualsolutions.add-grid.nightly`, and the running installation. Users get
+`${XDG_DATA_HOME:-$HOME/.local/share}/add-grid-nightly/profile`, a sibling of stable's
+`<xdg>/add-grid`, never an ancestor.
 
-**Every Linux format ships a launcher.** The flat nightly tar's `gridcraft` is craft-common-actions'
+**Every Linux format ships a launcher.** The flat nightly tar's `add-grid` is craft-common-actions'
 shared launcher template (`scripts/nightly-launcher.sh.in` from #363, rendered for this app), so it always
 supplies its own profile; the packaged formats pass an already-supplied profile through.
 
 | Format | Launcher | GUI | Data root |
 |---|---|---|---|
-| deb/rpm | `/usr/bin/gridcraft-nightly` | `/usr/lib/gridcraft-nightly/gridcraft` | `<xdg>/gridcraft-nightly/profile` |
-| AppImage | `AppRun` (a script) and `usr/bin/gridcraft-nightly` | `usr/bin/gridcraft` | same |
-| flat nightly tar | `gridcraft` (the shared template) | `gridcraft-bin` | `<xdg>/ai.storyteller.gridcraft.nightly` |
-| plain tree tarball | `bin/gridcraft-nightly` | `bin/gridcraft` | `<xdg>/gridcraft-nightly/profile` |
-| Arch handoff | `bin/gridcraft-nightly` | `.gridcraft-nightly/gridcraft` | `<xdg>/gridcraft-nightly/profile` |
-| Flatpak bundle | `/app/bin/gridcraft-nightly` | `/app/bin/gridcraft` | the sandbox's own `~/.local/share` |
+| deb/rpm | `/usr/bin/add-grid-nightly` | `/usr/lib/add-grid-nightly/add-grid` | `<xdg>/add-grid-nightly/profile` |
+| AppImage | `AppRun` (a script) and `usr/bin/add-grid-nightly` | `usr/bin/add-grid` | same |
+| flat nightly tar | `add-grid` (the shared template) | `add-grid-bin` | `<xdg>/com.addindividualsolutions.add-grid.nightly` |
+| plain tree tarball | `bin/add-grid-nightly` | `bin/add-grid` | `<xdg>/add-grid-nightly/profile` |
+| Arch handoff | `bin/add-grid-nightly` | `.add-grid-nightly/add-grid` | `<xdg>/add-grid-nightly/profile` |
+| Flatpak bundle | `/app/bin/add-grid-nightly` | `/app/bin/add-grid` | the sandbox's own `~/.local/share` |
 
 The flat nightly tar uses the kit's standard layout: `<app>` is the launcher people run and
-`<app>-bin` is the GUI ELF it starts, so the shared Unix verifier can keep requiring `gridcraft`
+`<app>-bin` is the GUI ELF it starts, so the shared Unix verifier can keep requiring `add-grid`
 as the entrypoint. That launcher is the shared template: it resolves its own directory once and execs
-`gridcraft-bin` with `--launch-profile nightly-v1 --profile-root <xdg>/ai.storyteller.gridcraft.nightly --`
+`add-grid-bin` with `--launch-profile nightly-v1 --profile-root <xdg>/com.addindividualsolutions.add-grid.nightly --`
 and the user's arguments, asking a bare `--version`/`-V` in the Launcher's own form.
 
-**macOS and Windows.** `GridCraft Nightly.app` (`CFBundleIdentifier
-ai.storyteller.gridcraft.nightly`, associations removed) is built and verified unsigned on main and
+**macOS and Windows.** `ADD Grid Nightly.app` (`CFBundleIdentifier
+com.addindividualsolutions.add-grid.nightly`, associations removed) is built and verified unsigned on main and
 signed/notarized in the release signer; Windows gets a GUI-only x86_64 `.unsigned.zip` with the AUMID
-`ai.storyteller.gridcraft.nightly-v1`, no MSI, no CLI and no portable marker. Both refuse signing
+`com.addindividualsolutions.add-grid.nightly-v1`, no MSI, no CLI and no portable marker. Both refuse signing
 material during compilation.
 
 **Local checks.** `python3 packaging/nightly-tests.py` runs every synthetic suite in one pass: the

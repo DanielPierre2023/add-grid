@@ -3,8 +3,8 @@
 
 use std::borrow::Cow;
 
-use gridcraft_core::{CellRef, Value};
-use gridcraft_model::{ChartKind, Series, Trendline, TrendlineKind, Workbook};
+use add_grid_core::{CellRef, Value};
+use add_grid_model::{ChartKind, Series, Trendline, TrendlineKind, Workbook};
 
 use super::{assert_sane, chart};
 use crate::render::{sanitize, sanitized};

@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use gridcraft_core::date::{days_in_month_in, serial_from_ymd};
-use gridcraft_core::parse::{Parsed, parse_input};
-use gridcraft_core::{CellRef, DateSystem, MAX_COLS, MAX_ROWS, Value, col_to_letters};
-use gridcraft_model::{Cell, NumFmt, Sheet, StyleId, Workbook};
+use add_grid_core::date::{days_in_month_in, serial_from_ymd};
+use add_grid_core::parse::{Parsed, parse_input};
+use add_grid_core::{CellRef, DateSystem, MAX_COLS, MAX_ROWS, Value, col_to_letters};
+use add_grid_model::{Cell, NumFmt, Sheet, StyleId, Workbook};
 
 use crate::{CsvOptions, IoError, ReadReport};
 
@@ -380,9 +380,9 @@ pub fn read_csv_with_report(bytes: &[u8], opts: &CsvOptions) -> Result<(Workbook
                     },
                     None => StyleId::DEFAULT,
                 };
-                Cell { value: gridcraft_core::cap_value(p.value), formula: None, style, py: None }
+                Cell { value: add_grid_core::cap_value(p.value), formula: None, style, py: None }
             } else {
-                Cell::value(Value::Text(Arc::from(gridcraft_core::cap_text(f))))
+                Cell::value(Value::Text(Arc::from(add_grid_core::cap_text(f))))
             };
             sheet.cells.set(pos, cell);
         }
@@ -469,7 +469,7 @@ fn write_delimited(
             return Err(too_large(format!("more than {} MiB (stopped at row {})", limit >> 20, row + 1)));
         }
     }
-    // A `sep=` line naming the delimiter, which GridCraft and Excel both drop on opening, goes first
+    // A `sep=` line naming the delimiter, which ADD Grid and Excel both drop on opening, goes first
     // when the file wouldn't reopen in the same columns without it: a first row that would read as
     // Excel's `sep=` line (a lone `sep=;` cell) stays data, and output that detection would read
     // with another delimiter (`a,b;x` once `"a,b"` lost its quotes) keeps its own.

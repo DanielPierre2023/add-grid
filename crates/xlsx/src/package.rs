@@ -1,5 +1,5 @@
-//! OPC package access through `craft-opc`: zip parts read against GridCraft's limits,
-//! relationships with GridCraft's `Rel`, part-name resolution, and a deterministic zip writer.
+//! OPC package access through `craft-opc`: zip parts read against ADD Grid's limits,
+//! relationships with ADD Grid's `Rel`, part-name resolution, and a deterministic zip writer.
 //! Parts are parsed with this crate's XML reader.
 
 use crate::IoError;
@@ -33,7 +33,7 @@ pub struct Rel {
     pub external: bool,
 }
 
-/// GridCraft's wording of a package error.
+/// ADD Grid's wording of a package error.
 fn error(e: craft_opc::Error) -> IoError {
     use craft_opc::Error as E;
     match e {
@@ -47,7 +47,7 @@ fn error(e: craft_opc::Error) -> IoError {
     }
 }
 
-/// GridCraft's wording of a `craft-xlsx` error.
+/// ADD Grid's wording of a `craft-xlsx` error.
 pub(crate) fn craft_error(e: craft_xlsx::Error) -> IoError {
     match e {
         craft_xlsx::Error::Zip(m) => IoError::Zip(m),

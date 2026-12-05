@@ -1,14 +1,14 @@
 //! SYLK (`.slk`) import. `craft_csv::sylk` reads the file (values, formulas rewritten from R1C1 to
 //! A1, number formats, column widths); this module makes it a one-sheet workbook: formulas parsed
-//! (a formula GridCraft can't parse is skipped and counted), error values recognised, formats
+//! (a formula ADD Grid can't parse is skipped and counted), error values recognised, formats
 //! interned as styles and widths converted from characters.
 
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use add_grid_core::{CellError, CellRef, Value};
+use add_grid_model::{Cell, Formula, NumFmt, Sheet, Style, Workbook};
 use craft_csv::sylk;
-use gridcraft_core::{CellError, CellRef, Value};
-use gridcraft_model::{Cell, Formula, NumFmt, Sheet, Style, Workbook};
 
 use crate::{EngineError, Result};
 
@@ -58,7 +58,7 @@ pub fn read(name: &str, bytes: &[u8]) -> Result<(Workbook, Vec<String>)> {
     }
     let mut warnings = Vec::new();
     if skipped > 0 {
-        warnings.push(format!("{name}: {skipped} SYLK records GridCraft couldn't read were skipped"));
+        warnings.push(format!("{name}: {skipped} SYLK records ADD Grid couldn't read were skipped"));
     }
     Ok((wb, warnings))
 }

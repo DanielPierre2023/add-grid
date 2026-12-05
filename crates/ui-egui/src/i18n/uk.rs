@@ -246,7 +246,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Command\nPalette" => "Палітра\nкоманд",
         "Agent\nControl" => "Керування\nагентом",
         "Action\nJournal" => "Журнал\nдій",
-        "About\nGridCraft" => "Про\nGridCraft",
+        "About\nADD Grid" => "Про\nADD Grid",
         "Share" => "Поділитися",
         "Add Chart\nElement" => "Додати елемент\nдіаграми",
         "Change\nChart Type" => "Змінити тип\nдіаграми",
@@ -486,7 +486,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Conditional Formatting Rules Manager" => "Conditional Formatting Rules Manager",
         "Search Commands" => "Search Commands",
         "Agent Control" => "Agent Control",
-        "About GridCraft" => "About GridCraft",
+        "About ADD Grid" => "About ADD Grid",
         "Insert Chart" => "Вставити діаграму",
         "Select Data Source" => "Select Data Source",
         "Action Journal" => "Action Journal",
@@ -930,7 +930,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Hide Sheet" => "Hide Sheet",
         "Hierarchy & more" => "Hierarchy & more",
         "Highlighter" => "Highlighter",
-        "How agents drive GridCraft (MCP / control channel)" => "How agents drive GridCraft (MCP / control channel)",
+        "How agents drive ADD Grid (MCP / control channel)" => "How agents drive ADD Grid (MCP / control channel)",
         "Import a text or CSV file" => "Import a text or CSV file",
         "Insert Function" => "Insert Function",
         "Insert Function (⇧F3)" => "Insert Function (⇧F3)",
@@ -1038,8 +1038,8 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "Expand dialog" => "Розгорнути діалогове вікно",
         "Distinct Count" => "Кількість унікальних",
         "A calculated field can't use Distinct Count." => "Обчислюване поле не може використовувати кількість унікальних.",
-        "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only GridCraft reads, so Excel's Refresh turns it into a plain count." => {
-            "Ця книга містить зведену таблицю з полем значень «Кількість унікальних». У файлі .xlsx воно зберігається як звичайна Кількість разом із міткою, яку читає лише GridCraft, тому Оновити в Excel перетворює його на звичайну кількість."
+        "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only ADD Grid reads, so Excel's Refresh turns it into a plain count." => {
+            "Ця книга містить зведену таблицю з полем значень «Кількість унікальних». У файлі .xlsx воно зберігається як звичайна Кількість разом із міткою, яку читає лише ADD Grid, тому Оновити в Excel перетворює його на звичайну кількість."
         }
         "Numerical Count" => "Кількість чисел",
         "Minimum" => "Мінімум",

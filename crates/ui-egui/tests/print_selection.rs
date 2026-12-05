@@ -1,9 +1,9 @@
 //! File › Print › Settings offers "Print Selection": only the selected cells are previewed and sent.
 use std::{cell::RefCell, rc::Rc};
 
+use add_grid_engine::Session;
+use add_grid_ui_egui::{Services, SheetApp};
 use egui_kittest::kittest::Queryable as _;
-use gridcraft_engine::Session;
-use gridcraft_ui_egui::{Services, SheetApp};
 use serde_json::json;
 
 fn contains(hay: &[u8], needle: &str) -> bool {
