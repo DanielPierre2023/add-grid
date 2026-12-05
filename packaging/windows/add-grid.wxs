@@ -3,8 +3,8 @@
   <?ifndef HasCraftFontLicences ?>
   <?define HasCraftFontLicences=0 ?>
   <?endif?>
-  <Package Name="ADD Grid" Manufacturer="Learning Machines LLC" Version="$(var.Version)" UpgradeCode="5511327B-F305-41BE-92D0-EB84944E7C4D" Scope="perUserOrMachine" Compressed="yes" Language="1033">
-    <SummaryInformation Description="ADD Grid spreadsheet" Manufacturer="Learning Machines LLC" />
+  <Package Name="ADD Grid" Manufacturer="ADD Individual Solutions Ltd" Version="$(var.Version)" UpgradeCode="BD4794EE-A06F-4667-AA2C-8DAF9D01C0AB" Scope="perUserOrMachine" Compressed="yes" Language="1033">
+    <SummaryInformation Description="ADD Grid spreadsheet" Manufacturer="ADD Individual Solutions Ltd" />
     <?include $(sys.SOURCEFILEDIR)install-policy.wxi?>
     <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
          (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3). -->
@@ -15,7 +15,7 @@
     <Property Id="ARPPRODUCTICON" Value="AddGridIcon.ico" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/DanielPierre2023/add-grid" />
     <Property Id="ARPURLUPDATEINFO" Value="https://github.com/DanielPierre2023/add-grid" />
-    <Property Id="ARPHELPLINK" Value="https://discord.gg/artcraft" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/DanielPierre2023/add-grid/issues" />
 
     <!-- An explicit command-line value wins. Otherwise retain the previous installation's
          choice, defaulting to off for a fresh install. Run only in the first sequence so the
@@ -128,7 +128,7 @@
     </AdminUISequence>
 
     <StandardDirectory Id="ProgramFiles6432Folder">
-      <Directory Id="CraftSuiteFolder" Name="ArtCraft">
+      <Directory Id="CraftSuiteFolder" Name="ADD">
         <Directory Id="INSTALLFOLDER" Name="ADD Grid" />
       </Directory>
     </StandardDirectory>
@@ -152,7 +152,7 @@
     </ComponentGroup>
     <?endif?>
     <ComponentGroup Id="AddGridFiles" Directory="INSTALLFOLDER">
-      <Component Id="AddGridApp" Guid="0507D4B6-12FF-4882-84E1-59083E74A4EB">
+      <Component Id="AddGridApp" Guid="B829816C-CE53-42D5-A058-AB1D1036F8C0">
         <File Id="AddGridExe" Source="$(var.BinDir)\add-grid.exe" KeyPath="yes">
           <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="ADD Grid" Description="ADD Grid spreadsheet" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="AddGridIcon.ico" IconIndex="0" />
         </File>

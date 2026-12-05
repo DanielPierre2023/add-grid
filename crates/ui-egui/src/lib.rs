@@ -11,8 +11,10 @@
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.addindividualsolutions.add-grid.png")),
-    accent: Some([0x1f, 0x9d, 0x55]),
-    ..craft_update::suite::GRIDCRAFT
+    accent: Some([0x05, 0x04, 0xaa]),
+    developer: "ADD Individual Solutions Ltd",
+    bundle_id_override: Some("com.addindividualsolutions.add-grid"),
+    ..craft_update::app::App::new("add-grid", "ADD Grid", "Spreadsheets and data", "DanielPierre2023/add-grid")
 };
 
 pub mod backstage;

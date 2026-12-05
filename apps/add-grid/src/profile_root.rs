@@ -107,11 +107,11 @@ fn forbidden_roots(platform: Platform, env: &impl Fn(&str) -> Option<OsString>, 
                 .into_iter()
                 .map(|key| required_base(env, key).map(|p| p.join("ADD Grid")))
                 .collect::<Result<Vec<_>, _>>()?;
-            roots.push(required_base(env, "LOCALAPPDATA")?.join("Programs").join("ArtCraft").join("ADD Grid"));
+            roots.push(required_base(env, "LOCALAPPDATA")?.join("Programs").join("ADD").join("ADD Grid"));
             roots.push(required_base(env, "USERPROFILE")?.join(WINDOWS_TOKEN_DIR));
             for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
                 if let Some(base) = env(key).filter(|v| !v.is_empty()) {
-                    roots.push(absolute(PathBuf::from(base), key)?.join("ArtCraft").join("ADD Grid"));
+                    roots.push(absolute(PathBuf::from(base), key)?.join("ADD").join("ADD Grid"));
                 }
             }
             roots
@@ -327,16 +327,14 @@ mod tests {
             assert!(!stable.exists());
         }
         assert!(
-            fixture
-                .check(Platform::Windows, &PathBuf::from(fixture.get("LOCALAPPDATA").unwrap()).join("Programs/ArtCraft/ADD Grid/nightly"))
-                .is_err()
+            fixture.check(Platform::Windows, &PathBuf::from(fixture.get("LOCALAPPDATA").unwrap()).join("Programs/ADD/ADD Grid/nightly")).is_err()
         );
         assert!(fixture.check(Platform::Windows, &fixture.home().join(".add-grid/nightly")).is_err());
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             let base = fixture.root.join(format!("machine {key}"));
             fixture.env.insert(key.into(), base.clone().into_os_string());
-            assert!(fixture.check(Platform::Windows, &base.join("ArtCraft/ADD Grid/nightly")).is_err(), "{key}");
-            assert!(!base.join("ArtCraft/ADD Grid").exists());
+            assert!(fixture.check(Platform::Windows, &base.join("ADD/ADD Grid/nightly")).is_err(), "{key}");
+            assert!(!base.join("ADD/ADD Grid").exists());
         }
         // Linux: the four XDG folders, then the stable Flatpak row and the token folder.
         for key in ["XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME"] {

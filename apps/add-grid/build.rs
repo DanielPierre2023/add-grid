@@ -54,8 +54,8 @@ fn main() {
     res.set_icon(build_channel::windows_icon_path(nightly))
         .set("ProductName", if nightly { "ADD Grid Nightly" } else { "ADD Grid" })
         .set("FileDescription", if nightly { "ADD Grid Nightly spreadsheet" } else { "ADD Grid spreadsheet" })
-        .set("CompanyName", "Learning Machines LLC")
-        .set("LegalCopyright", "Copyright (c) the ADD Grid authors. MIT OR Apache-2.0.")
+        .set("CompanyName", "ADD Individual Solutions Ltd")
+        .set("LegalCopyright", "Copyright (c) 2026 ADD Individual Solutions Ltd and the GridCraft authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "add-grid.exe")
         .set("InternalName", "add-grid");
     if nightly {

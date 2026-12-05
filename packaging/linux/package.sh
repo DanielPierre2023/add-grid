@@ -49,7 +49,7 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export ADD_GRID_MAINTAINER="${ADD_GRID_MAINTAINER:-ADD Grid maintainers <add-grid@storyteller.ai>}"
+export ADD_GRID_MAINTAINER="${ADD_GRID_MAINTAINER:-ADD Individual Solutions Ltd}"
 IS_NIGHTLY=0
 if [[ "${ADD_GRID_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
   IS_NIGHTLY=1

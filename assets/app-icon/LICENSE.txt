@@ -1,13 +1,15 @@
-ADD Grid app icon (add-grid.svg and every file derived from it in this directory:
-add-grid-1024.png, add-grid-macos-512.png, add-grid.icns, add-grid.ico, hicolor/).
+ADD Grid app icon (add-grid.svg, add-grid-small.svg and every file derived from them in this
+directory: the PNG renders, add-grid.icns, add-grid.ico, the add-grid-nightly.* variants and
+hicolor/).
 
-PLACEHOLDER artwork: original work written for this project by GridCraft contributors (simple
-hand-written SVG geometry). No third-party material. Licensed like the rest of ADD Grid, under
-either of
+The ADD brand mark with the GRID label: original work by ADD Individual Solutions Ltd. The letters
+are outlines of glyphs from Fraunces ExtraBold (Copyright 2020 The Fraunces Project Authors,
+SIL Open Font License 1.1, which allows glyphs in artwork such as logos and icons); no font file
+is included. Licensed like the rest of ADD Grid, under either of
 
   * Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
   * MIT license (https://opensource.org/licenses/MIT)
 
-at your option.
+at your option. The ADD name and mark are ADD Individual Solutions Ltd's.
 
 Regenerate the derived files with packaging/icons.sh.

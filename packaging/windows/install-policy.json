@@ -1,7 +1,7 @@
 {
   "id": "add-grid",
   "name": "ADD Grid",
-  "upgradeCode": "5511327B-F305-41BE-92D0-EB84944E7C4D",
+  "upgradeCode": "BD4794EE-A06F-4667-AA2C-8DAF9D01C0AB",
   "sources": [
     "add-grid.wxs"
   ],

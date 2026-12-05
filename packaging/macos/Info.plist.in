@@ -67,7 +67,7 @@
   <key>NSRequiresAquaSystemAppearance</key>
   <false/>
   <key>NSHumanReadableCopyright</key>
-  <string>Copyright © the ADD Grid authors. MIT OR Apache-2.0.</string>
+  <string>Copyright © 2026 ADD Individual Solutions Ltd and the GridCraft authors. MIT OR Apache-2.0.</string>
 
   <!-- Files ADD Grid opens. Rank Alternate: it's offered under "Open With" without taking
        over the default app (Numbers, another spreadsheet) for these types. -->

@@ -16,7 +16,7 @@ if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_OS -ne 'Windows' -or $env:RUN
 }
 if (-not $WorkDir) { $WorkDir = Join-Path $env:RUNNER_TEMP 'add-grid-shortcut-smoke' }
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$InstallDir = Join-Path $env:ProgramFiles 'ArtCraft\ADD Grid'
+$InstallDir = Join-Path $env:ProgramFiles 'ADD\ADD Grid'
 $DesktopLink = Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'ADD Grid.lnk'
 $StartLink = Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'ADD Grid.lnk'
 $ChoiceKey = 'HKLM:\Software\ADD Grid\Installer'

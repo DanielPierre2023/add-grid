@@ -184,8 +184,8 @@ fn tree() -> Vec<(&'static str, Vec<Entry>)> {
                 ("Check for Updates…", "app.checkForUpdates", None),
                 ("Agent Control (MCP)…", "dialog:agents", None),
                 ("Contributors…", "dialog:about:Contributors", None),
-                ("ADD Grid on getartcraft.com", "url:https://github.com/DanielPierre2023/add-grid", None),
-                ("Join the ArtCraft Discord…", "url:https://discord.gg/artcraft", None),
+                ("ADD Grid on GitHub", "url:https://github.com/DanielPierre2023/add-grid", None),
+                ("Report a Problem…", "url:https://github.com/DanielPierre2023/add-grid/issues", None),
             ],
         ),
     ]

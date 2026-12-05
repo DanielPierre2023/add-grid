@@ -1,65 +1,44 @@
-# ADD Grid app icon (PLACEHOLDER)
+# ADD Grid app icon
 
-**This icon is temporary.** Every Crafting App's icon is an engraved creature portrait that the
-product owner makes; ADD Grid's hasn't been made yet.
-Until it is, this placeholder stands in: a simple ledger page with a header row, a row-number
-column, a selected cell with its fill handle and a double rule under a total, on a full-bleed
-ADD Grid-green tile. It is original geometry written by hand for this repository, deliberately
-not modelled on any vendor's spreadsheet logo (no letters, no "X", no overlapping panels).
+The ADD brand mark for ADD Grid, made by ADD Individual Solutions Ltd: the letters "ADD" in white
+over a gold bar, on a rounded navy tile, in the ADD brand colours (navy `#0504AA`, gold `#E8A731`
+fading to `#C48A18`), with the app's own label, **GRID**, in gold capitals under the bar so the
+ADD apps can be told apart in ADD Launcher. Every ADD app uses the same mark with its own label.
+It replaces GridCraft's placeholder ledger-page icon, which is not part of this fork.
 
-When the owner's art arrives, replace `add-grid.svg`, run `packaging/icons.sh`, update this
-README (provenance, creature) and the rows in `ATTRIBUTION.md`, and drop the word placeholder.
+The letters ("ADD" and the label) are outlines of glyphs from **Fraunces** ExtraBold (800),
+converted to paths so no font is embedded or needed at runtime. Fraunces is Copyright 2020 The
+Fraunces Project Authors (github.com/undercasetype/Fraunces) and licensed under the SIL Open Font
+License 1.1, which allows its glyphs to be used in artwork such as logos and icons. The icon itself
+is covered by the repository's MIT OR Apache-2.0 license; the ADD name and mark are ADD Individual
+Solutions Ltd's.
 
-## Palette
+## Label
 
-Exactly three colours:
-
-| Colour | Hex | Used for |
-|---|---|---|
-| Ink | `#0b0b0c` | Line work and contour |
-| Paper | `#efe9dc` | The page |
-| ADD Grid green (app colour, **proposed**) | `#1f9d55` | The full-bleed field and the header cells |
-
-The app colour is a proposal pending the owner's approval: ADD Grid green `#1f9d55`, with ink
-(darker) variant `#147a40` for text and accents on light backgrounds. It differs from
-DesignCraft's `#7bb51c`.
-
-## Geometry
-
-A 512 × 512 viewBox, clipped to a rounded square with `rx=112`. Windows and Linux use the full
-tile. The macOS icons (`.icns`, `add-grid-macos-512.png`) sit on Apple's grid: an 824/1024
-body with a transparent margin.
+The label is drawn from Fraunces ExtraBold outlines (overlaps removed with fontTools), cap height
+46 units, letter spacing 0.14 em, baseline at y = 374, fill `#E8A731`, centred on the glyphs'
+advance widths. A label whose advance width is over 300 units is scaled down to 300; GRID fits
+unscaled. The mark ("ADD" and the bar) is moved up 44 units so the whole group stays centred on
+the tile. At 16–24 px a label is unreadable, so those sizes use the plain mark.
 
 ## Files
 
-| File | Use |
-|---|---|
-| `add-grid.svg` | Canonical artwork; also `hicolor/scalable` |
-| `add-grid-1024.png` | 1024 px render of the full tile |
-| `add-grid-macos-512.png` | Runtime Dock icon on macOS (for `apps/add-grid` to embed) |
-| `add-grid.icns` | macOS bundle icon (`CFBundleIconFile`) |
-| `add-grid.ico` | Windows exe icon, 16–256 px (embedded by `apps/add-grid/build.rs`) |
-| `hicolor/<size>/apps/com.addindividualsolutions.add-grid.png` | Linux icon theme, 16–512 px; the 256 px one is also the runtime window icon on Windows and Linux |
-| `hicolor/scalable/apps/com.addindividualsolutions.add-grid.svg` | Linux scalable icon |
-| `LICENSE.txt` | MIT OR Apache-2.0 |
+- `add-grid.svg`: the master SVG with the GRID label (512 grid, corner radius 110).
+- `add-grid-small.svg`: the plain ADD mark without a label, rendered for the 16–24 px sizes.
+- `add-grid-1024.png`: 1024 px full-bleed render.
+- `add-grid-macos-512.png`: the window and Dock icon on macOS, on Apple's icon grid (tile body 824
+  of 1024 px).
+- `add-grid.icns`: macOS bundle icon (`CFBundleIconFile`), on Apple's icon grid.
+- `add-grid.ico`: Windows icon, 16–256 px, embedded in `add-grid.exe` by `apps/add-grid/build.rs`.
+- `hicolor/<size>/apps/com.addindividualsolutions.add-grid.png` (16–512): Linux icon theme; the
+  256 px one is also the window icon on Windows and Linux, the 128 px one the update prompt's
+  icon. `hicolor/scalable/apps/com.addindividualsolutions.add-grid.svg` is a copy of
+  `add-grid.svg`.
+- `LICENSE.txt`: the licence of the files in this directory.
+- `add-grid-nightly-1024.png`, `add-grid-nightly.png` (256 px), `add-grid-nightly.ico`,
+  `add-grid-nightly.icns`: the Nightly channel's variants, the same artwork on a deeper navy
+  tile (`#02015C`).
 
-The app ID is `com.addindividualsolutions.add-grid`. It's used for the hicolor icon names, the Wayland app
-ID and `packaging/linux/com.addindividualsolutions.add-grid.desktop`.
-
-## Regenerate
-
-Edit `add-grid.svg`, then run `packaging/icons.sh`. It needs `resvg`, and `iconutil` for the
-`.icns` (macOS only). It packs the `.ico` with `cargo xtask ico`.
-
-## Nightly channel
-
-The nightly (`nightly-v1`) derivatives keep the artwork, geometry and the Mac padding unchanged and
-change only the field colour: `#1f9d55` in the stable icon, `#14532d` in
-`add-grid-nightly.svg`. There is no letter, badge or crescent; the app and the Launcher name the
-channel in text (`ADD Grid Nightly`, the `com.addindividualsolutions.add-grid.nightly-v1` window id).
-
-`add-grid-nightly.svg` is the vector master. `packaging/nightly-icons.py` renders every frame from
-it at its own size (never an upscale) and packs the nine-frame ICO and the eleven-slot ICNS; it
-uses `resvg` when present, else a headless Chrome. Each output's SHA-256, the palette and the
-method are recorded in [`nightly-provenance.json`](nightly-provenance.json), and
-`python3 packaging/nightly-icons.py --check` verifies the committed files still match it.
+`packaging/icons.sh` regenerates every render from the two SVGs (resvg; `cargo xtask ico` packs
+the `.ico` files; `iconutil`, or a Python fallback, writes the `.icns`). The outputs are
+committed, so builds and packaging never need those tools.

@@ -8,7 +8,7 @@
   <name>ADD Grid</name>
   <summary>Calculate, analyse and chart data in workbooks</summary>
   <developer id="ai.storyteller">
-    <name>Learning Machines LLC</name>
+    <name>ADD Individual Solutions Ltd</name>
   </developer>
   <description>
     <p>
@@ -27,7 +27,7 @@
   <url type="homepage">https://github.com/DanielPierre2023/add-grid</url>
   <url type="bugtracker">https://github.com/DanielPierre2023/add-grid/issues</url>
   <url type="help">https://github.com/DanielPierre2023/add-grid</url>
-  <url type="contact">https://discord.gg/artcraft</url>
+  <url type="contact">https://github.com/DanielPierre2023/add-grid/issues</url>
   <categories>
     <category>Office</category>
     <category>Spreadsheet</category>
