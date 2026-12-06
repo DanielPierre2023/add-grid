@@ -8,19 +8,19 @@
 //! faces are installed and the non-Latin language cases are skipped explicitly in the one test
 //! that renders every catalog.
 
+use add_grid_engine::Session;
+use add_grid_ui_egui::{Services, SheetApp};
 use egui_kittest::HarnessBuilder;
-use gridcraft_engine::Session;
-use gridcraft_ui_egui::{Services, SheetApp};
 
 pub type Harness = egui_kittest::Harness<'static, SheetApp>;
 
-/// A kittest builder with the UI runtime, the deterministic font set and GridCraft's visuals
+/// A kittest builder with the UI runtime, the deterministic font set and ADD Grid's visuals
 /// installed.
 pub fn builder<State>() -> HarnessBuilder<State> {
     egui_kittest::Harness::builder().with_context_setup(|ctx| {
-        gridcraft_ui_egui::framework::install_headless(ctx);
-        craft_ui::fonts::load(ctx, gridcraft_ui_egui::theme::pinned_font_definitions());
-        gridcraft_ui_egui::theme::apply(ctx, false);
+        add_grid_ui_egui::framework::install_headless(ctx);
+        craft_ui::fonts::load(ctx, add_grid_ui_egui::theme::pinned_font_definitions());
+        add_grid_ui_egui::theme::apply(ctx, false);
     })
 }
 

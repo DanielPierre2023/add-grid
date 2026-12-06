@@ -4,9 +4,9 @@
 //! pivot tables, `analysis.addSparklines`), so nothing here is UI-only logic worth testing apart
 //! from which command a tile maps to ([`tiles`]).
 
+use add_grid_engine::core::RangeRef;
+use add_grid_engine::model::Sheet;
 use egui::{Align2, Color32, Id, Order, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
-use gridcraft_engine::core::RangeRef;
-use gridcraft_engine::model::Sheet;
 use serde_json::{Value as Json, json};
 
 use crate::SheetApp;
@@ -171,7 +171,7 @@ pub fn is_hidden(app: &SheetApp, geo: &Geo, sh: &Sheet) -> bool {
         || app.text_box_editor.is_some()
         || app.grid.context_menu.is_some()
         || geo.paper.is_some()
-        || sh.view == gridcraft_engine::model::SheetViewMode::PageLayout
+        || sh.view == add_grid_engine::model::SheetViewMode::PageLayout
 }
 
 /// Where the corner button sits for `sel` (on screen), and whether the selection's corner is in
@@ -414,7 +414,7 @@ fn paint_glyph(ui: &Ui, t: &Tokens, glyph: Glyph, r: Rect) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gridcraft_engine::Session;
+    use add_grid_engine::Session;
 
     /// A header row, a label column and two numeric columns on Sheet1.
     fn session() -> (Session, String) {

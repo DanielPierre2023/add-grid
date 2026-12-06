@@ -1,6 +1,6 @@
 use super::Dialog;
 
-/// Help ▸ About GridCraft: the app, its contributors and the AI models that helped. The credits
+/// Help ▸ About ADD Grid: the app, its contributors and the AI models that helped. The credits
 /// are compiled in (`crate::credits`, docs/contributors.md).
 pub(super) fn about(ui: &mut egui::Ui, d: &mut Dialog) {
     ui.horizontal(|ui| {
@@ -21,9 +21,10 @@ pub(super) fn about(ui: &mut egui::Ui, d: &mut Dialog) {
                 ui.label(egui::RichText::new(format!("Built from {commit}")).small());
             }
             ui.add_space(4.0);
-            ui.label("A clean-room, open-source, Rust-native spreadsheet. Part of ArtCraft.");
-            ui.hyperlink_to("getartcraft.com/apps/gridcraft", "https://getartcraft.com/apps/gridcraft");
-            ui.hyperlink_to("Join the ArtCraft Discord", "https://discord.gg/artcraft");
+            ui.label("A clean-room, open-source, Rust-native spreadsheet.");
+            ui.label("ADD Individual Solutions Ltd's version of GridCraft by the ArtCraft team.");
+            ui.hyperlink_to("https://github.com/DanielPierre2023/add-grid", "https://github.com/DanielPierre2023/add-grid");
+            ui.hyperlink_to("Report a problem", "https://github.com/DanielPierre2023/add-grid/issues");
         }
     }
 }

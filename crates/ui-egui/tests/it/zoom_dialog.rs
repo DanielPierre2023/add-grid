@@ -1,9 +1,9 @@
 //! The Zoom dialog stores the Magnification the user picks.
 
+use add_grid_engine::Session;
+use add_grid_ui_egui::SheetApp;
+use add_grid_ui_egui::control::{Outcome, handle};
 use egui_kittest::kittest::Queryable;
-use gridcraft_engine::Session;
-use gridcraft_ui_egui::SheetApp;
-use gridcraft_ui_egui::control::{Outcome, handle};
 use serde_json::{Value as Json, json};
 
 fn harness() -> egui_kittest::Harness<'static, SheetApp> {

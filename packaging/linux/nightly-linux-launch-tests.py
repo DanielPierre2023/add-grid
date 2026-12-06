@@ -22,10 +22,12 @@ LAUNCHER = ROOT / "packaging/linux/nightly-launch.sh"
 TAR_LAUNCHER = ROOT / "packaging/linux/nightly-tar-launch.sh"
 PACKAGE = ROOT / "packaging/linux/package.sh"
 NIGHTLY_VERSION = "0.19.1-nightly.20261124.7.1.gabcdef012345"
-PROFILE = "gridcraft-nightly/profile"
-# The tar launcher is the shared template rendered for this app; these are its bytes.
-TAR_PROFILE = "ai.storyteller.gridcraft.nightly"
-TAR_LAUNCHER_SHA256 = "da4d5c6187527b57bb3d6b9f2b8791dff71c2f3421a4116cbda3cd3314b54af7"
+PROFILE = "add-grid-nightly/profile"
+# The tar launcher is the shared template rendered for this app; these are its bytes. They differ
+# from GridCraft's render (da4d5c61…) in the binary name, the profile id and the launcher's name
+# in one comment, and in nothing else (tools/add-sync/README.md).
+TAR_PROFILE = "com.addindividualsolutions.add-grid.nightly"
+TAR_LAUNCHER_SHA256 = "e89b980cfa8e8c40a239db528ce6ad1b584a39cb370f26bba89fe49d6cdee75a"
 
 RECORDER = """#!/bin/sh
 printf '<%s>\\n' "$@"
@@ -49,13 +51,13 @@ class MovedTreeLauncher(unittest.TestCase):
     def install(self, layout):
         """Each placement puts the GUI and this launcher where its format does.
 
-        appdir: AppRun at the root, GUI in usr/bin (also usr/bin/gridcraft-nightly).
-        tree: a plain tree tarball, bin/gridcraft-nightly beside bin/gridcraft.
+        appdir: AppRun at the root, GUI in usr/bin (also usr/bin/add-grid-nightly).
+        tree: a plain tree tarball, bin/add-grid-nightly beside bin/add-grid.
         """
         tree = self.root / layout
         binary, launcher_name = {
-            "appdir": (tree / "usr/bin/gridcraft", tree / "AppRun"),
-            "tree": (tree / "bin/gridcraft", tree / "bin/gridcraft-nightly"),
+            "appdir": (tree / "usr/bin/add-grid", tree / "AppRun"),
+            "tree": (tree / "bin/add-grid", tree / "bin/add-grid-nightly"),
         }[layout]
         binary.parent.mkdir(parents=True)
         binary.write_text(RECORDER)
@@ -91,10 +93,10 @@ class MovedTreeLauncher(unittest.TestCase):
         refused = run([str(launcher), "book.xlsx"], cwd=self.root, env={"PATH": os.environ["PATH"]}, check=False)
         self.assertEqual(refused.returncode, 2)
         self.assertIn("XDG_DATA_HOME and HOME are both unset", refused.stderr)
-        (self.root / "appdir/usr/bin/gridcraft").unlink()
+        (self.root / "appdir/usr/bin/add-grid").unlink()
         missing = run([str(launcher)], cwd=self.root, env=self.env, check=False)
         self.assertEqual(missing.returncode, 2)
-        self.assertIn("no GridCraft binary", missing.stderr)
+        self.assertIn("no ADD Grid binary", missing.stderr)
         self.assertFalse(self.data.exists(), "a refused launch creates no data folder")
 
     def test_the_launcher_is_portable_shell(self):
@@ -105,7 +107,7 @@ class MovedTreeLauncher(unittest.TestCase):
 
 
 class CanonicalTarLauncher(unittest.TestCase):
-    """The plain nightly tar's entrypoint: the shared template, rendered for GridCraft."""
+    """The plain nightly tar's entrypoint: the shared template, rendered for ADD Grid."""
 
     def setUp(self):
         self.scratch = tempfile.TemporaryDirectory()
@@ -116,14 +118,14 @@ class CanonicalTarLauncher(unittest.TestCase):
         self.env = {"PATH": os.environ["PATH"], "XDG_DATA_HOME": str(self.data)}
 
     def install(self):
-        """The kit's flat tar: the `gridcraft` launcher beside the `gridcraft-bin` GUI."""
+        """The kit's flat tar: the `add-grid` launcher beside the `add-grid-bin` GUI."""
         tree = self.root / "tar"
         tree.mkdir()
-        (tree / "gridcraft-bin").write_text(RECORDER)
-        (tree / "gridcraft-bin").chmod(0o755)
-        shutil.copy2(TAR_LAUNCHER, tree / "gridcraft")
-        (tree / "gridcraft").chmod(0o755)
-        return tree / "gridcraft"
+        (tree / "add-grid-bin").write_text(RECORDER)
+        (tree / "add-grid-bin").chmod(0o755)
+        shutil.copy2(TAR_LAUNCHER, tree / "add-grid")
+        (tree / "add-grid").chmod(0o755)
+        return tree / "add-grid"
 
     def prefix(self, profile_root):
         return ["<--launch-profile>", "<nightly-v1>", "<--profile-root>", f"<{profile_root}>"]
@@ -155,7 +157,7 @@ class CanonicalTarLauncher(unittest.TestCase):
                                  self.prefix(self.data / TAR_PROFILE) + ["<--version>"])
 
     def test_a_launcher_profile_argv_passes_through_unchanged(self):
-        # The ArtCraft Launcher names its own profile and per-install root; the app validates the pair.
+        # The ADD Launcher names its own profile and per-install root; the app validates the pair.
         launcher = self.install()
         argv = ["--launch-profile", "nightly-v1", "--profile-root", str(self.root / "launcher root"), "--", "book.xlsx"]
         self.assertEqual(run([str(launcher), *argv], cwd=self.root, env=self.env).stdout.splitlines(),
@@ -163,18 +165,18 @@ class CanonicalTarLauncher(unittest.TestCase):
 
     def test_a_missing_gui_fails_before_anything_runs(self):
         launcher = self.install()
-        (self.root / "tar/gridcraft-bin").unlink()
+        (self.root / "tar/add-grid-bin").unlink()
         missing = run([str(launcher), "book.xlsx"], cwd=self.root, env=self.env, check=False)
         self.assertNotEqual(missing.returncode, 0)
         self.assertEqual(missing.stdout, "")
 
-    def test_the_bytes_are_the_shared_template_rendered_for_gridcraft(self):
+    def test_the_bytes_are_the_shared_template_rendered_for_add_grid(self):
         data = TAR_LAUNCHER.read_bytes()
         self.assertEqual(hashlib.sha256(data).hexdigest(), TAR_LAUNCHER_SHA256,
-                         "the tar launcher must stay byte for byte scripts/nightly-launcher.sh.in rendered for gridcraft")
-        self.assertIn(b'target="$dir/gridcraft-bin"', data)
-        self.assertIn(b'/ai.storyteller.gridcraft.nightly"', data)
-        self.assertNotIn(b"gridcraft-nightly/profile", data, "the profile root is the package identity")
+                         "the tar launcher must stay byte for byte scripts/nightly-launcher.sh.in rendered for add-grid")
+        self.assertIn(b'target="$dir/add-grid-bin"', data)
+        self.assertIn(b'/com.addindividualsolutions.add-grid.nightly"', data)
+        self.assertNotIn(b"add-grid-nightly/profile", data, "the profile root is the package identity")
 
 
 class FlatNightlyTar(unittest.TestCase):
@@ -182,14 +184,14 @@ class FlatNightlyTar(unittest.TestCase):
 
     def test_the_flat_tar_stages_the_kit_layout(self):
         source = (ROOT / "packaging/linux/nightly.sh").read_text()
-        self.assertIn('cp "$NIGHTLY_GUI" "$STAGE/gridcraft-bin"', source, "the GUI is <app>-bin")
-        self.assertIn('"$ROOT/packaging/linux/nightly-tar-launch.sh" "$STAGE/gridcraft"', source, "the launcher is <app>")
-        self.assertNotIn('"$STAGE/gridcraft-nightly"', source, "the flat tar's launcher is gridcraft")
+        self.assertIn('cp "$NIGHTLY_GUI" "$STAGE/add-grid-bin"', source, "the GUI is <app>-bin")
+        self.assertIn('"$ROOT/packaging/linux/nightly-tar-launch.sh" "$STAGE/add-grid"', source, "the launcher is <app>")
+        self.assertNotIn('"$STAGE/add-grid-nightly"', source, "the flat tar's launcher is add-grid")
         policy = (ROOT / "packaging/nightly-archive.py").read_text()
-        self.assertIn('{"gridcraft", "gridcraft-bin", "gridcraft-nightly.png"}', policy)
-        self.assertIn('required = {"gridcraft", "gridcraft-bin", "gridcraft-nightly.png"', policy)
+        self.assertIn('{"add-grid", "add-grid-bin", "add-grid-nightly.png"}', policy)
+        self.assertIn('required = {"add-grid", "add-grid-bin", "add-grid-nightly.png"', policy)
         launcher = TAR_LAUNCHER.read_text()
-        self.assertIn('target="$dir/gridcraft-bin"', launcher, "the launcher starts the GUI the tar ships")
+        self.assertIn('target="$dir/add-grid-bin"', launcher, "the launcher starts the GUI the tar ships")
 
 
 class StagedFormats(unittest.TestCase):
@@ -204,7 +206,7 @@ class StagedFormats(unittest.TestCase):
         self.stubs = self.root / "stubs"
         for directory in (self.target / "release", self.dist, self.stubs):
             directory.mkdir(parents=True, exist_ok=True)
-        for name in ("gridcraft", "gridcraft-cli"):
+        for name in ("add-grid", "add-grid-cli"):
             binary = self.target / "release" / name
             binary.write_text(RECORDER)
             binary.chmod(0o755)
@@ -223,8 +225,8 @@ class StagedFormats(unittest.TestCase):
             "CARGO_TARGET_DIR": str(self.target),
             "DIST": str(self.dist),
             "STUB_NFPM_DIR": str(self.root),
-            "GRIDCRAFT_BUILD_DATE": "2026-11-24",
-            "GRIDCRAFT_BUILD_SHA": "a" * 40,
+            "ADD_GRID_BUILD_DATE": "2026-11-24",
+            "ADD_GRID_BUILD_SHA": "a" * 40,
         }
 
     def stage(self, formats="deb tar", **extra):
@@ -233,74 +235,74 @@ class StagedFormats(unittest.TestCase):
         return self.target / "linux-package"
 
     def nightly(self):
-        return self.stage(GRIDCRAFT_BUILD_CHANNEL="nightly-v1", GRIDCRAFT_VERSION=NIGHTLY_VERSION)
+        return self.stage(ADD_GRID_BUILD_CHANNEL="nightly-v1", ADD_GRID_VERSION=NIGHTLY_VERSION)
 
     def test_nightly_deb_installs_a_launcher_and_the_gui_beside_it(self):
         work = self.nightly()
         stage = work / "nfpm-root"
-        launcher = stage / "usr/bin/gridcraft-nightly"
-        gui = stage / "usr/lib/gridcraft-nightly/gridcraft"
+        launcher = stage / "usr/bin/add-grid-nightly"
+        gui = stage / "usr/lib/add-grid-nightly/add-grid"
         self.assertTrue(self.executable(launcher))
         self.assertTrue(self.executable(gui))
-        self.assertFalse((stage / "usr/bin/gridcraft").exists(), "the GUI moved out of usr/bin")
-        self.assertTrue(self.executable(stage / "usr/bin/gridcraft-nightly-cli"))
+        self.assertFalse((stage / "usr/bin/add-grid").exists(), "the GUI moved out of usr/bin")
+        self.assertTrue(self.executable(stage / "usr/bin/add-grid-nightly-cli"))
         text = launcher.read_text()
-        self.assertIn('exec "/usr/lib/gridcraft-nightly/gridcraft" --launch-profile nightly-v1', text)
+        self.assertIn('exec "/usr/lib/add-grid-nightly/add-grid" --launch-profile nightly-v1', text)
         self.assertIn(f"/{PROFILE}", text)
         self.assertEqual(gui.read_text(), RECORDER, "the packaged GUI is the built binary, unchanged")
         rendered = (self.root / "rendered.yaml").read_text()
-        self.assertIn(f"src: {stage}/usr/lib/gridcraft-nightly/gridcraft", rendered)
-        self.assertIn("dst: /usr/lib/gridcraft-nightly/gridcraft", rendered)
+        self.assertIn(f"src: {stage}/usr/lib/add-grid-nightly/add-grid", rendered)
+        self.assertIn("dst: /usr/lib/add-grid-nightly/add-grid", rendered)
         self.assertIn("file_info: { mode: 0755 }", rendered)
 
     def test_nightly_desktop_and_metainfo_are_the_nightly_identity(self):
         work = self.nightly()
         applications = work / "nfpm-root/usr/share/applications"
-        desktop = applications / "ai.storyteller.gridcraft.nightly-v1.desktop"
+        desktop = applications / "com.addindividualsolutions.add-grid.nightly-v1.desktop"
         self.assertEqual(sorted(p.name for p in applications.iterdir()), [desktop.name])
         text = desktop.read_text()
-        self.assertIn("Exec=gridcraft-nightly %F\n", text)
-        self.assertIn("TryExec=gridcraft-nightly\n", text)
-        self.assertIn("StartupWMClass=ai.storyteller.gridcraft.nightly-v1\n", text)
-        self.assertIn("Name=GridCraft Nightly\n", text)
+        self.assertIn("Exec=add-grid-nightly %F\n", text)
+        self.assertIn("TryExec=add-grid-nightly\n", text)
+        self.assertIn("StartupWMClass=com.addindividualsolutions.add-grid.nightly-v1\n", text)
+        self.assertIn("Name=ADD Grid Nightly\n", text)
         self.assertNotIn("MimeType=", text)
-        metainfo = (work / "nfpm-root/usr/share/metainfo/ai.storyteller.gridcraft.nightly-v1.metainfo.xml").read_text()
+        metainfo = (work / "nfpm-root/usr/share/metainfo/com.addindividualsolutions.add-grid.nightly-v1.metainfo.xml").read_text()
         self.assertNotIn("<mediatype>", metainfo)
-        self.assertIn("<binary>gridcraft-nightly</binary>", metainfo)
+        self.assertIn("<binary>add-grid-nightly</binary>", metainfo)
 
     def test_nightly_tar_ships_the_launcher_beside_the_binary(self):
         self.nightly()
-        archive = self.dist / f"gridcraft-{NIGHTLY_VERSION}-linux-x86_64.tar.gz"
+        archive = self.dist / f"add-grid-{NIGHTLY_VERSION}-linux-x86_64.tar.gz"
         with tarfile.open(archive) as tar:
             names = {member.name.split("/", 1)[-1] for member in tar.getmembers()}
-            launcher = tar.extractfile("gridcraft-%s-linux-x86_64/bin/gridcraft-nightly" % NIGHTLY_VERSION).read().decode()
-            binary = tar.extractfile("gridcraft-%s-linux-x86_64/bin/gridcraft" % NIGHTLY_VERSION).read().decode()
-            desktop = tar.extractfile("gridcraft-%s-linux-x86_64/share/applications/ai.storyteller.gridcraft.desktop" % NIGHTLY_VERSION).read().decode()
-        self.assertIn("bin/gridcraft", names)
+            launcher = tar.extractfile("add-grid-%s-linux-x86_64/bin/add-grid-nightly" % NIGHTLY_VERSION).read().decode()
+            binary = tar.extractfile("add-grid-%s-linux-x86_64/bin/add-grid" % NIGHTLY_VERSION).read().decode()
+            desktop = tar.extractfile("add-grid-%s-linux-x86_64/share/applications/com.addindividualsolutions.add-grid.desktop" % NIGHTLY_VERSION).read().decode()
+        self.assertIn("bin/add-grid", names)
         self.assertEqual(binary, RECORDER)
         self.assertEqual(launcher, LAUNCHER.read_text())
-        self.assertIn("Exec=gridcraft-nightly %F\n", desktop)
-        self.assertIn("Name=GridCraft Nightly\n", desktop)
+        self.assertIn("Exec=add-grid-nightly %F\n", desktop)
+        self.assertIn("Name=ADD Grid Nightly\n", desktop)
         self.assertNotIn("MimeType=", desktop)
 
     def test_a_stable_tree_is_unchanged(self):
         work = self.stage()
         stage = work / "root"
         self.assertEqual(stage, work / "root", "a stable build packages its one stage")
-        self.assertTrue(self.executable(stage / "usr/bin/gridcraft"))
-        self.assertTrue(self.executable(stage / "usr/bin/gridcraft-cli"))
-        self.assertFalse((stage / "usr/bin/gridcraft-nightly").exists())
+        self.assertTrue(self.executable(stage / "usr/bin/add-grid"))
+        self.assertTrue(self.executable(stage / "usr/bin/add-grid-cli"))
+        self.assertFalse((stage / "usr/bin/add-grid-nightly").exists())
         self.assertFalse((stage / "usr/lib").exists())
         rendered = (self.root / "rendered.yaml").read_text()
-        self.assertNotIn("gridcraft-nightly", rendered)
-        self.assertIn(f"src: {stage}/usr/bin/gridcraft\n", rendered)
-        desktop = (stage / "usr/share/applications/ai.storyteller.gridcraft.desktop").read_text()
-        self.assertIn("Exec=gridcraft %F\n", desktop)
+        self.assertNotIn("add-grid-nightly", rendered)
+        self.assertIn(f"src: {stage}/usr/bin/add-grid\n", rendered)
+        desktop = (stage / "usr/share/applications/com.addindividualsolutions.add-grid.desktop").read_text()
+        self.assertIn("Exec=add-grid %F\n", desktop)
         self.assertIn("MimeType=", desktop)
-        with tarfile.open(self.dist / "gridcraft-0.19.1-linux-x86_64.tar.gz") as tar:
+        with tarfile.open(self.dist / "add-grid-0.19.1-linux-x86_64.tar.gz") as tar:
             names = {member.name.split("/", 1)[-1] for member in tar.getmembers()}
-        self.assertIn("bin/gridcraft", names)
-        self.assertNotIn("bin/gridcraft-nightly", names)
+        self.assertIn("bin/add-grid", names)
+        self.assertNotIn("bin/add-grid-nightly", names)
 
     def test_nightly_appimage_runs_its_launcher_as_apprun(self):
         tool = self.stubs / "appimagetool"
@@ -309,21 +311,21 @@ class StagedFormats(unittest.TestCase):
         (self.stubs / "runtime").write_text("runtime fixture")
         work = self.stage(
             "appimage",
-            GRIDCRAFT_BUILD_CHANNEL="nightly-v1",
-            GRIDCRAFT_VERSION=NIGHTLY_VERSION,
+            ADD_GRID_BUILD_CHANNEL="nightly-v1",
+            ADD_GRID_VERSION=NIGHTLY_VERSION,
             APPIMAGETOOL=str(tool),
             APPIMAGE_RUNTIME=str(self.stubs / "runtime"),
         )
-        appdir = work / "GridCraft.AppDir"
+        appdir = work / "AddGrid.AppDir"
         self.assertTrue(self.executable(appdir / "AppRun"))
         self.assertEqual((appdir / "AppRun").read_text(), LAUNCHER.read_text(), "AppRun is the launcher, not a symlink")
         self.assertFalse((appdir / "AppRun").is_symlink())
-        self.assertEqual((appdir / "usr/bin/gridcraft-nightly").read_text(), LAUNCHER.read_text())
-        self.assertEqual((appdir / "usr/bin/gridcraft").read_text(), RECORDER, "the binary stays in usr/bin")
-        desktop = (appdir / "usr/share/applications/ai.storyteller.gridcraft.nightly-v1.desktop").read_text()
-        self.assertIn("Exec=gridcraft-nightly %F\n", desktop)
-        self.assertIn("TryExec=gridcraft-nightly\n", desktop)
-        self.assertIn("StartupWMClass=ai.storyteller.gridcraft.nightly-v1\n", desktop)
+        self.assertEqual((appdir / "usr/bin/add-grid-nightly").read_text(), LAUNCHER.read_text())
+        self.assertEqual((appdir / "usr/bin/add-grid").read_text(), RECORDER, "the binary stays in usr/bin")
+        desktop = (appdir / "usr/share/applications/com.addindividualsolutions.add-grid.nightly-v1.desktop").read_text()
+        self.assertIn("Exec=add-grid-nightly %F\n", desktop)
+        self.assertIn("TryExec=add-grid-nightly\n", desktop)
+        self.assertIn("StartupWMClass=com.addindividualsolutions.add-grid.nightly-v1\n", desktop)
         self.assertNotIn("MimeType=", desktop)
 
     def executable(self, path):

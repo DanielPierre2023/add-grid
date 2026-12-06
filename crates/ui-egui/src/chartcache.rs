@@ -20,8 +20,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Weak};
 
-use gridcraft_chart::Prim;
-use gridcraft_engine::model::Workbook;
+use add_grid_chart::Prim;
+use add_grid_engine::model::Workbook;
 
 /// Most charts kept, over all documents.
 const MAX_ENTRIES: usize = 64;
@@ -165,9 +165,9 @@ mod tests {
     use super::*;
     use crate::SheetApp;
     use crate::chartview::tests::RENDERS;
+    use add_grid_chart::ApproxMeasure;
+    use add_grid_engine::Session;
     use egui::{Event, vec2};
-    use gridcraft_chart::ApproxMeasure;
-    use gridcraft_engine::Session;
     use serde_json::json;
 
     type Harness = egui_kittest::Harness<'static, SheetApp>;
@@ -310,8 +310,8 @@ mod tests {
         let mut cache = ChartCache::default();
         for (i, ch) in sh.charts.iter().enumerate() {
             let fresh = || {
-                let data = gridcraft_chart::resolve(&d.wb, d.wb.active_sheet.get(), ch);
-                gridcraft_chart::render(ch, &data, ch.anchor.width, ch.anchor.height, &ApproxMeasure)
+                let data = add_grid_chart::resolve(&d.wb, d.wb.active_sheet.get(), ch);
+                add_grid_chart::render(ch, &data, ch.anchor.width, ch.anchor.height, &ApproxMeasure)
             };
             let expect = fresh();
             assert!(expect.len() > 3, "{:?} renders something", ch.kind);

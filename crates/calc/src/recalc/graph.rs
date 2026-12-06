@@ -1,6 +1,6 @@
 use super::RangeRef;
 use crate::eval::Area;
-use gridcraft_core::CellRef;
+use add_grid_core::CellRef;
 use std::collections::BTreeSet;
 use std::hash::{BuildHasherDefault, Hasher};
 

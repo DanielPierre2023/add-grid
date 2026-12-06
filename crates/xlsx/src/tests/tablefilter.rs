@@ -1,8 +1,8 @@
 //! A sheet AutoFilter that filters a table is saved as the table's own filter (a file can't hold
 //! a sheet AutoFilter that overlaps a table), so the rows it hides reopen as filtered rows.
 
-use gridcraft_core::{CellRef, RangeRef, Value};
-use gridcraft_model::*;
+use add_grid_core::{CellRef, RangeRef, Value};
+use add_grid_model::*;
 
 use crate::{read_xlsx, write_xlsx};
 

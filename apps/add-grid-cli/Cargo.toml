@@ -1,0 +1,24 @@
+[package]
+name = "add-grid-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "ADD Grid command line: inspect, convert, evaluate, script and serve MCP without a window"
+publish = false
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "add-grid-cli"
+path = "src/main.rs"
+
+[dependencies]
+add-grid-sandbox = { workspace = true }
+add-grid-engine = { workspace = true }
+add-grid-mcp = { workspace = true }
+serde_json = { workspace = true }
+log = { workspace = true }
+# `check`: validating the packages ADD Grid writes (content types, relationships).
+zip = { workspace = true }
+quick-xml = { workspace = true }

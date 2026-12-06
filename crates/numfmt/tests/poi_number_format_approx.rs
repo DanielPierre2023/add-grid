@@ -2,8 +2,8 @@
 //! `test-data/spreadsheet/NumberFormatApproxTests.xlsx` (sheet `Tests`: B = format, C = value,
 //! A = `=TEXT(C, B)`). The workbook is not committed; its rows are copied here as data.
 
-use gridcraft_core::{DateSystem, Value};
-use gridcraft_numfmt::text_function;
+use add_grid_core::{DateSystem, Value};
+use add_grid_numfmt::text_function;
 
 /// (format, value, Excel's result).
 // The last row's 3.14159 is the workbook's value, not an approximation of pi.

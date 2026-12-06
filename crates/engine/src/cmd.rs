@@ -29,9 +29,9 @@ pub mod view;
 pub mod whatif;
 pub mod wordart;
 
-use gridcraft_calc::Key;
-use gridcraft_core::{CellRef, RangeRef};
-use gridcraft_model::Workbook;
+use add_grid_calc::Key;
+use add_grid_core::{CellRef, RangeRef};
+use add_grid_model::Workbook;
 use serde::Serialize;
 use serde_json::Value as Json;
 
@@ -270,25 +270,25 @@ pub(crate) fn u32_param(p: &Json, key: &str) -> Option<u32> {
 
 /// An object anchor mode from Excel's wording or the model's: `"moveAndSize"`/`"twoCell"`,
 /// `"moveOnly"`/`"oneCell"`, `"absolute"`/`"don't move or size"` (case-insensitive).
-pub(crate) fn anchor_mode_param(p: &Json) -> Option<gridcraft_model::AnchorMode> {
+pub(crate) fn anchor_mode_param(p: &Json) -> Option<add_grid_model::AnchorMode> {
     parse_anchor_mode(str_param(p, "mode").or_else(|| str_param(p, "anchorMode"))?)
 }
 
-pub(crate) fn parse_anchor_mode(s: &str) -> Option<gridcraft_model::AnchorMode> {
+pub(crate) fn parse_anchor_mode(s: &str) -> Option<add_grid_model::AnchorMode> {
     match s.to_ascii_lowercase().replace([' ', '-', '_', '\''], "").as_str() {
-        "moveandsize" | "moveandsizeandcells" | "twocell" => Some(gridcraft_model::AnchorMode::MoveAndSize),
-        "moveonly" | "movebutdontsize" | "movebutdontsizewithcells" | "onecell" => Some(gridcraft_model::AnchorMode::MoveOnly),
-        "absolute" | "dontmoveorsize" | "dontmoveorsizewithcells" | "none" => Some(gridcraft_model::AnchorMode::Absolute),
+        "moveandsize" | "moveandsizeandcells" | "twocell" => Some(add_grid_model::AnchorMode::MoveAndSize),
+        "moveonly" | "movebutdontsize" | "movebutdontsizewithcells" | "onecell" => Some(add_grid_model::AnchorMode::MoveOnly),
+        "absolute" | "dontmoveorsize" | "dontmoveorsizewithcells" | "none" => Some(add_grid_model::AnchorMode::Absolute),
         _ => None,
     }
 }
 
 /// The wire name of an anchor mode (matches the `mode` param of [`anchor_mode_param`]).
-pub(crate) fn anchor_mode_name(m: gridcraft_model::AnchorMode) -> &'static str {
+pub(crate) fn anchor_mode_name(m: add_grid_model::AnchorMode) -> &'static str {
     match m {
-        gridcraft_model::AnchorMode::MoveAndSize => "moveAndSize",
-        gridcraft_model::AnchorMode::MoveOnly => "moveOnly",
-        gridcraft_model::AnchorMode::Absolute => "absolute",
+        add_grid_model::AnchorMode::MoveAndSize => "moveAndSize",
+        add_grid_model::AnchorMode::MoveOnly => "moveOnly",
+        add_grid_model::AnchorMode::Absolute => "absolute",
     }
 }
 pub(crate) fn ok() -> Result<Json> {
@@ -337,7 +337,7 @@ pub(crate) fn target_sheet(s: &Session, p: &Json) -> Result<usize> {
     Ok(d.wb.active_sheet())
 }
 
-pub(crate) use gridcraft_core::split_sheet;
+pub(crate) use add_grid_core::split_sheet;
 
 /// A single-cell parameter. Absent or null is `Ok(None)` (callers default it); a value that is not
 /// a cell reference, or that names a sheet other than the active one, is an error rather than a
@@ -382,7 +382,7 @@ pub struct Ctx<'a> {
     pub protection_checked: bool,
     /// The structural edits the command made, in order (the sheet's name, the edit), as
     /// references were rewritten for them.
-    pub edits: Vec<(String, gridcraft_formula::adjust::Edit)>,
+    pub edits: Vec<(String, add_grid_formula::adjust::Edit)>,
 }
 
 pub(crate) fn edit<R>(s: &mut Session, f: impl FnOnce(&mut Ctx) -> Result<R>) -> Result<R> {
@@ -399,9 +399,9 @@ fn wall_clock() -> std::time::Duration {
 }
 
 pub(crate) fn commit<R>(d: &mut DocState, f: impl FnOnce(&mut Ctx) -> Result<R>) -> Result<R> {
-    // `GRIDCRAFT_PROFILE` timing, never on wasm where the clock traps. `elapsed` on the epoch
+    // `ADD_GRID_PROFILE` timing, never on wasm where the clock traps. `elapsed` on the epoch
     // reads the wall clock without the (disallowed) `now`.
-    let t0 = if cfg!(target_arch = "wasm32") { None } else { std::env::var_os("GRIDCRAFT_PROFILE").map(|_| wall_clock()) };
+    let t0 = if cfg!(target_arch = "wasm32") { None } else { std::env::var_os("ADD_GRID_PROFILE").map(|_| wall_clock()) };
     let since = |t0: std::time::Duration| wall_clock().saturating_sub(t0);
     let mut sel = d.selection.clone();
     let mut ctx = Ctx {
@@ -482,8 +482,8 @@ pub(crate) fn commit<R>(d: &mut DocState, f: impl FnOnce(&mut Ctx) -> Result<R>)
 /// the rest of the workbook; formula cells whose format changed are recalculated, and the
 /// recalculation rounds them. A structural edit recalculates everything anyway, so it only
 /// rounds its constants (a sheet the edit created, for one, holds written numbers).
-fn round_edited_as_displayed(old: &Workbook, wb: &mut Workbook, changed: &mut Vec<gridcraft_calc::Key>, structural: bool) {
-    let mut prec = gridcraft_calc::DisplayedPrecision::new();
+fn round_edited_as_displayed(old: &Workbook, wb: &mut Workbook, changed: &mut Vec<add_grid_calc::Key>, structural: bool) {
+    let mut prec = add_grid_calc::DisplayedPrecision::new();
     for si in 0..wb.sheets.len() {
         let Some(after) = wb.sheets.get(si) else { continue };
         // Sheets are matched by name. A sheet the edit created has no earlier version, so all of
@@ -523,7 +523,7 @@ fn round_edited_as_displayed(old: &Workbook, wb: &mut Workbook, changed: &mut Ve
         let Some(sh) = wb.sheet_mut(si) else { continue };
         for (c, r) in updates {
             if let Some(cell) = sh.cells.get_mut(c) {
-                cell.value = gridcraft_core::Value::Number(r);
+                cell.value = add_grid_core::Value::Number(r);
                 if !structural {
                     changed.push((si, c));
                 }
@@ -534,12 +534,12 @@ fn round_edited_as_displayed(old: &Workbook, wb: &mut Workbook, changed: &mut Ve
 
 /// Whether any row or column style in `lo..=hi` differs between two sheets' line maps.
 fn line_styles_differ(
-    before: &std::collections::BTreeMap<u32, gridcraft_model::LineInfo>,
-    after: &std::collections::BTreeMap<u32, gridcraft_model::LineInfo>,
+    before: &std::collections::BTreeMap<u32, add_grid_model::LineInfo>,
+    after: &std::collections::BTreeMap<u32, add_grid_model::LineInfo>,
     lo: u32,
     hi: u32,
 ) -> bool {
-    let style = |m: &std::collections::BTreeMap<u32, gridcraft_model::LineInfo>, k: u32| m.get(&k).and_then(|l| l.style);
+    let style = |m: &std::collections::BTreeMap<u32, add_grid_model::LineInfo>, k: u32| m.get(&k).and_then(|l| l.style);
     after.range(lo..=hi).any(|(k, l)| l.style != style(before, *k)) || before.range(lo..=hi).any(|(k, l)| l.style != style(after, *k))
 }
 
@@ -547,7 +547,7 @@ fn line_styles_differ(
 /// format, permanently (Excel warns "Data will permanently lose accuracy"). Formulas are rounded
 /// by the recalculation that follows.
 pub(crate) fn round_all_constants_as_displayed(wb: &mut Workbook) {
-    let mut prec = gridcraft_calc::DisplayedPrecision::new();
+    let mut prec = add_grid_calc::DisplayedPrecision::new();
     for si in 0..wb.sheets.len() {
         let Some(sh) = wb.sheets.get(si) else { continue };
         let updates = displayed_updates(&mut prec, wb, si, sh.cells.iter().map(|(c, _)| c));
@@ -557,7 +557,7 @@ pub(crate) fn round_all_constants_as_displayed(wb: &mut Workbook) {
         let Some(sh) = wb.sheet_mut(si) else { continue };
         for (c, r) in updates {
             if let Some(cell) = sh.cells.get_mut(c) {
-                cell.value = gridcraft_core::Value::Number(r);
+                cell.value = add_grid_core::Value::Number(r);
             }
         }
     }
@@ -567,7 +567,7 @@ pub(crate) fn round_all_constants_as_displayed(wb: &mut Workbook) {
 /// values. A locked constant on a protected sheet keeps its value: protection keeps its content,
 /// and rounding it by its format would change the content that the sheet protects.
 fn displayed_updates(
-    prec: &mut gridcraft_calc::DisplayedPrecision,
+    prec: &mut add_grid_calc::DisplayedPrecision,
     wb: &Workbook,
     si: usize,
     cells: impl Iterator<Item = CellRef>,
@@ -578,7 +578,7 @@ fn displayed_updates(
         .filter_map(|c| {
             let cell = sh.cell(c)?;
             match cell.value {
-                gridcraft_core::Value::Number(n) if cell.formula.is_none() => {
+                add_grid_core::Value::Number(n) if cell.formula.is_none() => {
                     let r = prec.round(wb, si, c, n);
                     (r.to_bits() != n.to_bits()).then_some((c, r))
                 }
@@ -627,7 +627,7 @@ fn check_protection(old: &Workbook, new: &Workbook, unlocked: &[(String, String)
 ///
 /// Cell edits are guarded separately, by whether the cell is locked (`locked_cell_error`): these
 /// permissions are the ones that are not about one cell's contents.
-pub(crate) fn refuse_unless_allowed(s: &Session, sheet: usize, what: &str, pick: fn(&gridcraft_model::SheetProtection) -> bool) -> Result<()> {
+pub(crate) fn refuse_unless_allowed(s: &Session, sheet: usize, what: &str, pick: fn(&add_grid_model::SheetProtection) -> bool) -> Result<()> {
     if s.doc()?.wb.sheet(sheet).is_some_and(|sh| sh.protection.as_ref().is_some_and(|pr| !pick(pr))) {
         return Err(EngineError::Other(format!("{what} isn't allowed on this protected sheet (Review › Unprotect Sheet).")));
     }
@@ -636,7 +636,7 @@ pub(crate) fn refuse_unless_allowed(s: &Session, sheet: usize, what: &str, pick:
 
 /// Whether a locked cell on a protected sheet stays locked: `None` when it's in an Allow Edit
 /// Range without a password or one unlocked in this session, else the message to show.
-pub(crate) fn locked_cell_error(sh: &gridcraft_model::Sheet, c: CellRef, unlocked: &[(String, String)]) -> Option<String> {
+pub(crate) fn locked_cell_error(sh: &add_grid_model::Sheet, c: CellRef, unlocked: &[(String, String)]) -> Option<String> {
     let mut needs_password = None;
     for r in sh.edit_ranges.iter().filter(|r| r.contains(c)) {
         // A range limited to Windows users or groups (a security descriptor) can't be checked
@@ -668,7 +668,7 @@ fn check_arrays(old: &Workbook, new: &Workbook) -> Result<()> {
             continue;
         }
         for c in sh.cells.diff(&after.cells) {
-            let filled = after.cell(c).is_some_and(gridcraft_model::Cell::has_content);
+            let filled = after.cell(c).is_some_and(add_grid_model::Cell::has_content);
             if !filled || !sh.spill.contains_key(&c) || same_content(sh.cell(c), after.cell(c)) {
                 continue;
             }
@@ -686,8 +686,8 @@ fn check_arrays(old: &Workbook, new: &Workbook) -> Result<()> {
 
 /// Two cells hold the same value, formula or Python code (formats aside; a Python cell's result
 /// is not something the person edits).
-fn same_content(a: Option<&gridcraft_model::Cell>, b: Option<&gridcraft_model::Cell>) -> bool {
-    let empty = |c: Option<&gridcraft_model::Cell>| c.is_none_or(|c| !c.has_content());
+fn same_content(a: Option<&add_grid_model::Cell>, b: Option<&add_grid_model::Cell>) -> bool {
+    let empty = |c: Option<&add_grid_model::Cell>| c.is_none_or(|c| !c.has_content());
     match (a, b) {
         (Some(a), Some(b)) => match (&a.formula, &b.formula) {
             (Some(x), Some(y)) => x.text == y.text && x.array == y.array,
@@ -754,9 +754,9 @@ pub(crate) const MERGE_FIT_WORK: usize = 50_000_000;
 /// per row. All comparisons count against [`MERGE_FIT_WORK`].
 pub(crate) struct MergeSweep {
     /// Built on the first row that needs merge checks, so rows that return early never pay for it.
-    by_start: Option<Vec<gridcraft_core::RangeRef>>,
+    by_start: Option<Vec<add_grid_core::RangeRef>>,
     next: usize,
-    active: Vec<gridcraft_core::RangeRef>,
+    active: Vec<add_grid_core::RangeRef>,
     budget: usize,
     /// The first row was answered by a plain scan: a pass that fits one row never pays for a sort.
     scanned: bool,
@@ -791,7 +791,7 @@ impl MergeSweep {
 
     /// The merges covering `row`, or `None` when the budget is spent. Rows must not decrease
     /// between calls (skipping rows is fine).
-    fn at(&mut self, sh: &gridcraft_model::Sheet, row: u32) -> Option<Vec<gridcraft_core::RangeRef>> {
+    fn at(&mut self, sh: &add_grid_model::Sheet, row: u32) -> Option<Vec<add_grid_core::RangeRef>> {
         if self.by_start.is_none() && !self.scanned {
             self.scanned = true;
             if !self.charge(sh.merges.len()) {
@@ -805,7 +805,7 @@ impl MergeSweep {
             if !self.charge(n.saturating_mul((usize::BITS - n.leading_zeros()) as usize)) {
                 return None;
             }
-            let mut v: Vec<gridcraft_core::RangeRef> = sh.merges.iter().copied().filter(|m| !m.is_single()).collect();
+            let mut v: Vec<add_grid_core::RangeRef> = sh.merges.iter().copied().filter(|m| !m.is_single()).collect();
             v.sort_unstable_by_key(|m| m.start.row);
             self.by_start = Some(v);
         }
@@ -834,9 +834,9 @@ pub(crate) fn fit_row_height(wb: &mut Workbook, si: usize, row: u32, sweep: &mut
     }
     let default = sh.default_row_height;
     // Fast path: rows of default-size, unwrapped content keep the default height.
-    let plain = sh.cells.row(row, 0, gridcraft_core::MAX_COLS - 1).all(|(_, cell)| {
+    let plain = sh.cells.row(row, 0, add_grid_core::MAX_COLS - 1).all(|(_, cell)| {
         let st = wb.styles.get(cell.style);
-        st.font.size <= gridcraft_model::DEFAULT_FONT_SIZE && !st.align.wrap
+        st.font.size <= add_grid_model::DEFAULT_FONT_SIZE && !st.align.wrap
     });
     if plain {
         if sh.rows.get(&row).is_some_and(|i| i.size.is_some())
@@ -845,7 +845,7 @@ pub(crate) fn fit_row_height(wb: &mut Workbook, si: usize, row: u32, sweep: &mut
         {
             {
                 e.size = None;
-                if *e == gridcraft_model::LineInfo::default() {
+                if *e == add_grid_model::LineInfo::default() {
                     shm.rows.remove(&row);
                 }
             }
@@ -861,7 +861,7 @@ pub(crate) fn fit_row_height(wb: &mut Workbook, si: usize, row: u32, sweep: &mut
     // the sheet's merges sorted once, not from a scan of all of them. Out of budget: the row keeps
     // the height it has.
     let Some(row_merges) = sweep.at(sh, row) else { return };
-    for (c, cell) in sh.cells.row(row, 0, gridcraft_core::MAX_COLS - 1) {
+    for (c, cell) in sh.cells.row(row, 0, add_grid_core::MAX_COLS - 1) {
         if !sweep.charge(row_merges.len()) {
             return;
         }
@@ -873,7 +873,7 @@ pub(crate) fn fit_row_height(wb: &mut Workbook, si: usize, row: u32, sweep: &mut
         let size = st.font.size;
         // Scaled from an 11pt row's height, not the sheet's default: a sheet whose default
         // already fits a bigger font (21pt rows for 16pt text) would otherwise scale it twice.
-        let line = (size * 1.8).round().max(gridcraft_model::DEFAULT_ROW_HEIGHT * size / gridcraft_model::DEFAULT_FONT_SIZE);
+        let line = (size * 1.8).round().max(add_grid_model::DEFAULT_ROW_HEIGHT * size / add_grid_model::DEFAULT_FONT_SIZE);
         let mut lines = 1.0f32;
         if !cell.value.is_empty() || cell.formula.is_some() {
             // Only a wrapping cell is laid out over several lines: each explicit line break
@@ -883,7 +883,7 @@ pub(crate) fn fit_row_height(wb: &mut Workbook, si: usize, row: u32, sweep: &mut
                 let w = sh.col_width(c).max(1.0) - 6.0;
                 lines = text.lines().map(|l| wrapped_line_count(l, w.max(1.0), size, st.font.bold)).sum::<f32>().max(1.0);
             }
-        } else if st.font.size <= gridcraft_model::DEFAULT_FONT_SIZE {
+        } else if st.font.size <= add_grid_model::DEFAULT_FONT_SIZE {
             continue;
         }
         let h = if lines > 1.0 { (size * 96.0 / 72.0 * 1.22 * lines + 5.0).ceil() } else { line };
@@ -892,7 +892,7 @@ pub(crate) fn fit_row_height(wb: &mut Workbook, si: usize, row: u32, sweep: &mut
     let Some(shm) = wb.sheet_mut(si) else { return };
     let e = shm.rows.entry(row).or_default();
     e.size = if (need - default).abs() < 0.5 { None } else { Some(need) };
-    if *e == gridcraft_model::LineInfo::default() {
+    if *e == add_grid_model::LineInfo::default() {
         shm.rows.remove(&row);
     }
 }
@@ -901,7 +901,7 @@ impl Ctx<'_> {
     pub fn sheet_index(&self) -> usize {
         self.wb.active_sheet()
     }
-    pub fn sheet_mut(&mut self, i: usize) -> Result<&mut gridcraft_model::Sheet> {
+    pub fn sheet_mut(&mut self, i: usize) -> Result<&mut add_grid_model::Sheet> {
         self.wb.sheet_mut(i).ok_or_else(|| EngineError::Other("no such sheet".into()))
     }
     pub fn touch(&mut self, sheet: usize, c: CellRef) {
@@ -915,9 +915,9 @@ mod merge_sweep_tests {
 
     #[test]
     fn the_budget_carries_from_one_sheets_sweep_to_the_next() {
-        let mut sheet = gridcraft_model::Sheet::new("S");
+        let mut sheet = add_grid_model::Sheet::new("S");
         for r in ["A1:B2", "C1:D2", "E1:F2"] {
-            sheet.merges.push(gridcraft_core::RangeRef::parse(r).unwrap());
+            sheet.merges.push(add_grid_core::RangeRef::parse(r).unwrap());
         }
         let mut first = MergeSweep::new(5);
         assert!(first.at(&sheet, 0).is_some(), "the first row is a plain scan: three comparisons");
@@ -931,9 +931,9 @@ mod merge_sweep_tests {
 
     #[test]
     fn sorting_the_merges_is_charged() {
-        let mut sheet = gridcraft_model::Sheet::new("S");
+        let mut sheet = add_grid_model::Sheet::new("S");
         for r in ["A1:B2", "C1:D2", "E1:F2", "G1:H2"] {
-            sheet.merges.push(gridcraft_core::RangeRef::parse(r).unwrap());
+            sheet.merges.push(add_grid_core::RangeRef::parse(r).unwrap());
         }
         // The first row costs a plain scan (4); from the second on the merges are sorted, about
         // 4 * 3 comparisons: 7 left is not enough, 12 plus the row's 4 is.

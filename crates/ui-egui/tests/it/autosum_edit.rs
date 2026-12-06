@@ -1,10 +1,10 @@
 //! AutoSum from the ribbon or keyboard on one cell proposes its formula in the editor, with the
 //! range ready to be replaced by pointing or typing, as in Excel (#1834).
 
+use add_grid_engine::core::{CellRef, Value};
+use add_grid_engine::{Mode, Session};
+use add_grid_ui_egui::grid::Geo;
 use egui::{Event, Key, Modifiers, PointerButton, Pos2};
-use gridcraft_engine::core::{CellRef, Value};
-use gridcraft_engine::{Mode, Session};
-use gridcraft_ui_egui::grid::Geo;
 use serde_json::json;
 
 use crate::common::Harness;

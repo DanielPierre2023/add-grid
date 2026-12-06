@@ -1,7 +1,7 @@
 //! Floating objects of every kind: found, moved, listed, stacked and deleted by `{kind, id}`.
 
-use gridcraft_core::CellRef;
-use gridcraft_model::{Anchor, AnchorMode, ObjKind, ObjRef, Sheet};
+use add_grid_core::CellRef;
+use add_grid_model::{Anchor, AnchorMode, ObjKind, ObjRef, Sheet};
 use serde_json::json;
 
 use super::s;
